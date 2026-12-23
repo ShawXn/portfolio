@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <script>try{if(localStorage.getItem('readingMode')==='1'||new URLSearchParams(location.search).get('rm')==='1')document.documentElement.classList.add('reading-mode')}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>学习复盘 · 我的个人作品集</title>
+  <meta name="author" content="肖芯柠" />
+  <meta name="keywords" content="肖芯柠,个人作品集,数字经济,数智编程,项目成果,学习历程" />
+  <meta name="description" content="课程学习总结与复盘：收获、不足与下一步计划。" />
+  <meta property="og:site_name" content="肖芯柠的个人作品集" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="学习复盘 · 我的个人作品集" />
+  <meta property="og:description" content="课程学习总结与复盘：收获、不足与下一步计划。" />
+  <meta property="og:url" content="https://shawxn.github.io/portfolio/review.html" />
+  <link rel="stylesheet" href="assets/css/style.css?v=15" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=4" />
+</head>
+<body>
+
+<div class="read-progress" id="read-progress"></div>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">我的作品集 <small>数智编程 · 2026</small></a>
+    <ul class="nav-list">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="assignments.html">阶段作业</a></li>
+      <li><a href="projects.html">项目成果</a></li>
+      <li><a href="process.html">过程证据</a></li>
+      <li><a href="iterations.html">迭代记录</a></li>
+      <li><a href="showcase.html">标志性成果</a></li>
+      <li><a href="review.html">学习复盘</a></li>
+    </ul>
+    <div class="head-tools">
+      <button id="rm-toggle" class="rm-toggle" type="button" aria-pressed="false" title="高对比度阅读模式：简化背景纹理、加深文字颜色"><span class="rm-full">阅读模式</span><span class="rm-short">阅读</span></button>
+      <button class="nav-toggle" aria-label="打开菜单"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="container">
+    <span class="page-index" aria-hidden="true">06</span>
+    <span class="kicker">REVIEW</span>
+    <h1>最终学习复盘</h1>
+    <p>能力变化、有效方法、失败经验与后续计划——以及本站内容的引用与 AI 协助诚信声明。</p>
+  </div>
+</section>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div class="note">
+        点击右下角「编辑」按钮进入编辑模式后，可以新增 / 编辑 / 排序复盘小节。
+      </div>
+      <div class="grid grid-2" id="review-list"></div>
+    </div>
+  </section>
+
+  <section class="section" id="attribution">
+    <div class="container">
+      <h2 class="section-title">引用与 AI 协助声明</h2>
+      <p class="section-desc">诚信为本：如实说明哪些是独立完成、哪些借助了 AI 与外部资料。</p>
+      <div class="card">
+        <p style="white-space:pre-wrap" data-bind="about.attribution">…</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div>© <span id="year">2026</span> <span data-bind="profile.name">…</span> · 《数智编程技术基础及应用》个人作品集</div>
+    <div><a href="review.html#attribution">引用与 AI 协助声明</a> ｜ 本站不含任何密钥、密码与隐私数据</div>
+  </div>
+</footer>
+
+<script src="assets/js/data.js?v=10"></script>
+<script src="assets/js/main.js?v=4"></script>
+<script src="assets/js/admin.js?v=4"></script>
+<script>
+PBUI.renderList('reviewSections', '#review-list', function (r) {
+  return '<div class="card" style="height:100%">' +
+    '<h3>' + PBUI.esc(r.title) + '</h3>' +
+    '<p style="white-space:pre-wrap;margin-top:8px">' + PBUI.esc(r.content) + '</p>' +
+    '</div>';
+}, '还没有复盘内容，进入编辑模式后点击"新增一条"。');
+</script>
+<script src="assets/js/motion.js?v=7"></script>
+</body>
+</html>

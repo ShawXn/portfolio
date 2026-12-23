@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>课程工具集 · 我的个人作品集</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=6" />
+</head>
+<body>
+  <main>
+    <section class="section">
+      <div class="container" style="max-width: 860px;">
+        <div class="page-head">
+          <span class="kicker">Course Projects</span>
+          <h1>课程工具集</h1>
+          <p>《个人工具开发》实践：用 Vibe Coding 流程（PRD → 技术设计 → 开发指令 → 迭代）完成的 4 个实用小工具。全部采用 React + TypeScript + Vite + Tailwind CSS 构建，数据保存在浏览器本地。</p>
+        </div>
+
+        <div class="grid grid-2">
+          <a class="card" href="./todo-app/" style="text-decoration:none; display:block;">
+            <div class="meta">01 · TODO</div>
+            <h3>待办清单（进阶版）</h3>
+            <p>优先级 / 分类 / 截止日期 / 多条件筛选 / 模糊搜索 / 完成率统计，Zustand 状态管理。</p>
+            <span class="badge green">React + Zustand</span>
+          </a>
+          <a class="card" href="./markdown-notes/" style="text-decoration:none; display:block;">
+            <div class="meta">02 · NOTES</div>
+            <h3>Markdown 笔记</h3>
+            <p>左右分栏实时预览、代码块语法高亮、笔记列表与搜索，react-markdown 渲染。</p>
+            <span class="badge green">react-markdown</span>
+          </a>
+          <a class="card" href="./pomodoro-timer/" style="text-decoration:none; display:block;">
+            <div class="meta">03 · POMODORO</div>
+            <h3>番茄钟计时器</h3>
+            <p>25/5 分钟循环、自定义时长、浏览器通知与提示音、今日 / 本周完成统计。</p>
+            <span class="badge green">Notification API</span>
+          </a>
+          <a class="card" href="./weather-app/" style="text-decoration:none; display:block;">
+            <div class="meta">04 · WEATHER</div>
+            <h3>天气查询</h3>
+            <p>城市搜索、当前天气与 5 日预报、浏览器定位、城市收藏，Open-Meteo 免费数据。</p>
+            <span class="badge green">Open-Meteo API</span>
+          </a>
+        </div>
+
+        <p style="margin-top: 28px;"><a href="../projects.html">← 返回项目列表</a></p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>

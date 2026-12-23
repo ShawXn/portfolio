@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <script>try{if(localStorage.getItem('readingMode')==='1'||new URLSearchParams(location.search).get('rm')==='1')document.documentElement.classList.add('reading-mode')}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>首页 · 肖芯柠的个人作品集 | 数智编程技术基础及应用</title>
+  <meta name="description" content="数智编程技术基础及应用课程个人作品集：个人简介、阶段作业、项目成果、过程证据、迭代记录与学习复盘。" />
+  <meta name="author" content="肖芯柠" />
+  <meta name="keywords" content="肖芯柠,个人作品集,数字经济,数智编程,项目成果,学习历程" />
+  <meta property="og:site_name" content="肖芯柠的个人作品集" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="首页 · 肖芯柠的个人作品集 | 数智编程技术基础及应用" />
+  <meta property="og:description" content="数智编程技术基础及应用课程个人作品集：个人简介、阶段作业、项目成果、过程证据、迭代记录与学习复盘。" />
+  <meta property="og:url" content="https://shawxn.github.io/portfolio/" />
+  <link rel="stylesheet" href="assets/css/style.css?v=15" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=4" />
+</head>
+<body>
+
+<div class="read-progress" id="read-progress"></div>
+
+<!-- ============ 顶部导航（全站一致） ============ -->
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">我的作品集 <small>数智编程 · 2026</small></a>
+    <ul class="nav-list">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="assignments.html">阶段作业</a></li>
+      <li><a href="projects.html">项目成果</a></li>
+      <li><a href="process.html">过程证据</a></li>
+      <li><a href="iterations.html">迭代记录</a></li>
+      <li><a href="showcase.html">标志性成果</a></li>
+      <li><a href="review.html">学习复盘</a></li>
+    </ul>
+    <div class="head-tools">
+      <button id="rm-toggle" class="rm-toggle" type="button" aria-pressed="false" title="高对比度阅读模式：简化背景纹理、加深文字颜色"><span class="rm-full">阅读模式</span><span class="rm-short">阅读</span></button>
+      <button class="nav-toggle" aria-label="打开菜单"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<!-- ============ Hero：个人简介 ============ -->
+<section class="hero">
+  <div class="container hero-wrap">
+    <div class="hero-main">
+      <p class="hero-status"><span class="pulse"></span>此刻正在：一点点打磨这个网站的细节</p>
+
+      <h1 class="hero-name"><span data-bind="profile.name">肖芯柠</span></h1>
+
+      <p class="hero-tag">把想法做成<span class="mark">能跑起来</span>的东西</p>
+
+      <p class="hero-meta">
+        <span data-bind="profile.org">经济学院 · 数字经济 2502 班</span>
+        <span>方向 · <span data-bind="profile.direction">AI 辅助编程</span></span>
+        <span>学号 · <span data-bind="profile.sid">1025007547</span></span>
+      </p>
+
+      <p class="hero-intro" data-bind="profile.intro">…</p>
+
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="projects.html">看看我做了什么 →</a>
+        <a class="btn btn-ghost" href="iterations.html">最近在改什么</a>
+      </div>
+    </div>
+
+    <aside class="hero-side">
+      <div class="term" id="hero-term">
+        <div class="term-bar"><i></i><i></i><i></i><span>~/portfolio</span></div>
+        <pre class="term-body" id="term-body"></pre>
+      </div>
+      <p class="sticky">小提示：把鼠标放到终端上，它会跟着你的指针转。</p>
+    </aside>
+  </div>
+</section>
+
+<!-- ============ 数字条 ============ -->
+<section class="stats" id="stats">
+  <div class="stat"><b data-count="projects">—</b><span>个项目成果</span></div>
+  <div class="stat"><b data-count="iterations">—</b><span>条迭代记录</span></div>
+  <div class="stat"><b data-count="milestones">—</b><span>个学习节点</span></div>
+  <div class="stat"><b>2</b><span>个公网部署平台</span></div>
+</section>
+
+<!-- ============ 跑马灯 ============ -->
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track" id="marquee-track"></div>
+</div>
+
+<main>
+  <!-- ============ 关于我 ============ -->
+  <section class="section reveal">
+    <div class="container">
+      <h2 class="section-title">关于我</h2>
+      <p class="section-desc">30 秒认识我：在学什么、做过什么、课余喜欢什么。想改内容？点右下角的编辑按钮。</p>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>基本信息</h3>
+          <div class="dl-grid" style="margin-top:10px">
+            <dt>姓名 / 展示名</dt><dd data-bind="profile.name"></dd>
+            <dt>院系班级</dt><dd data-bind="profile.org"></dd>
+            <dt>学号</dt><dd data-bind="profile.sid"></dd>
+            <dt>学习方向</dt><dd data-bind="profile.direction"></dd>
+            <dt>学业情况</dt><dd data-bind="profile.academic"></dd>
+            <dt>兴趣领域</dt><dd data-bind="profile.interest"></dd>
+            <dt>联系方式</dt><dd data-bind="profile.contact"></dd>
+          </div>
+          <h3 style="margin-top:18px">课余的时候</h3>
+          <p style="margin:8px 0 0" data-bind="profile.hobbies"></p>
+        </div>
+
+        <div class="card">
+          <h3>一句话介绍</h3>
+          <p style="margin:10px 0 16px" data-bind="profile.motto"></p>
+          <h3>学习经历 / 关键节点</h3>
+          <div class="timeline" style="margin-top:14px" id="milestone-list"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 工具与技能 ============ -->
+  <section class="section reveal">
+    <div class="container">
+      <h2 class="section-title">工具与技能</h2>
+      <p class="section-desc">掌握到什么程度就写什么程度，每一条都能在<a href="process.html">过程证据</a>里找到出处。</p>
+
+      <div class="grid grid-2">
+        <div class="card">
+          <h3>编程与技术能力</h3>
+          <div style="margin-top:14px" id="skill-list"></div>
+        </div>
+
+        <div class="card">
+          <h3>AI 协作与工具链</h3>
+          <div style="margin:12px 0 6px" id="tag-list"></div>
+          <div class="note" style="margin-top:16px">
+            技能不是"听过"，而是"做出来过"。每个标签背后至少能在<a href="process.html">过程证据</a>中找到一次真实使用记录。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 内容总览（快速入口） ============ -->
+  <section class="section reveal">
+    <div class="container">
+      <h2 class="section-title">作品集内容导航</h2>
+      <p class="section-desc">课程要求的内容一页不缺，从下面任意一格进去都能找到。</p>
+
+      <div class="grid grid-3 quick-grid">
+        <a class="card" href="assignments.html">
+          <div class="icon icon-num">01</div>
+          <h3>阶段作业</h3>
+          <p>每次作业都写了当时的思路和踩的坑，不只是放结果截图。</p>
+        </a>
+        <a class="card" href="projects.html">
+          <div class="icon icon-num">02</div>
+          <h3>项目成果</h3>
+          <p>一个游戏、四个工具、一个保险推荐原型——每个都能点开直接玩。</p>
+        </a>
+        <a class="card" href="process.html">
+          <div class="icon icon-num">03</div>
+          <h3>过程证据</h3>
+          <p>需求怎么拆、提示词怎么写、报错怎么修，全程记录在案。</p>
+        </a>
+        <a class="card" href="iterations.html">
+          <div class="icon icon-num">04</div>
+          <h3>迭代记录</h3>
+          <p>每次更新只回答四件事：改了什么、为什么改、效果如何、下一步。</p>
+        </a>
+        <a class="card" href="showcase.html">
+          <div class="icon icon-num">05</div>
+          <h3>标志性成果专题</h3>
+          <p>把最满意的《奇幻冒险岛》从需求到复盘完整拆给你看。</p>
+        </a>
+        <a class="card" href="review.html">
+          <div class="icon icon-num">06</div>
+          <h3>最终学习复盘</h3>
+          <p>真实的收获与失败：环境折腾、部署翻车、游戏 bug，都在里面。</p>
+        </a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ 页脚 ============ -->
+<footer class="site-footer">
+  <div class="container">
+    <div>© <span id="year">2026</span> <span data-bind="profile.name">肖芯柠</span> · 《数智编程技术基础及应用》个人作品集</div>
+    <div><a href="review.html#attribution">引用与 AI 协助声明</a> ｜ 本站不含任何密钥、密码与隐私数据</div>
+  </div>
+</footer>
+
+<script src="assets/js/data.js?v=10"></script>
+<script src="assets/js/main.js?v=4"></script>
+<script src="assets/js/admin.js?v=4"></script>
+<script src="assets/js/motion.js?v=7"></script>
+<script>
+// 头像：有上传照片则显示照片，否则显示名字首字（首页新版未用大头像，保留供其他页面复用）
+function renderAvatar() {
+  var box = document.getElementById('hero-avatar');
+  if (!box) return;
+  var p = PB.get('profile');
+  if (p.avatar) {
+    PB.getFileURL(p.avatar).then(function (url) {
+      if (url) box.innerHTML = '<img src="' + url + '" alt="头像">';
+    });
+  } else {
+    box.textContent = (p.name || '我').replace(/[【】\s]/g, '').charAt(0) || '我';
+  }
+}
+renderAvatar();
+PB.onChange(renderAvatar);
+
+// 学习经历时间线
+PBUI.renderList('milestones', '#milestone-list', function (m) {
+  return '<div class="tl-item"><div class="tl-date">' + PBUI.esc(m.date) + '</div>' +
+    '<div style="font-size:14.5px;color:var(--c-ink-2)">' + PBUI.esc(m.text) + '</div></div>';
+}, '暂无学习经历，点击"新增"添加。');
+
+// 技能条
+PBUI.renderList('skills', '#skill-list', function (s) {
+  var lv = Math.max(0, Math.min(100, parseInt(s.level, 10) || 0));
+  return '<div class="skill-item"><div class="skill-head"><span>' + PBUI.esc(s.name) +
+    '</span><em>' + PBUI.esc(s.note) + '</em></div>' +
+    '<div class="skill-bar"><i data-level="' + lv + '" style="width:' + lv + '%"></i></div></div>';
+}, '暂无技能条目。');
+
+// 工具标签
+PBUI.renderList('tags', '#tag-list', function (t) {
+  return '<span class="badge">' + PBUI.esc(t.text) + '</span>';
+}, '暂无标签。');
+</script>
+</body>
+</html>

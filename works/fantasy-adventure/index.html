@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>奇幻冒险岛 · Fantasy Adventure Island</title>
+<link rel="stylesheet" href="css/style.css?v=2.0.0">
+</head>
+<body>
+<div class="stage" id="stage">
+  <canvas id="game" width="960" height="540"></canvas>
+
+  <!-- 移动端触屏按钮（触屏设备自动显示） -->
+  <div class="touch" id="touch">
+    <div class="touch-group">
+      <button class="tbtn" id="t-left" aria-label="向左">◀</button>
+      <button class="tbtn" id="t-right" aria-label="向右">▶</button>
+    </div>
+    <button class="tbtn big" id="t-jump" aria-label="跳跃">跳</button>
+  </div>
+</div>
+
+<p class="kbd-hint">← → / A D 移动 · 空格 / W / ↑ 跳跃 · Esc 暂停 · R 重来</p>
+
+<script src="js/levels.js?v=2.0.0"></script>
+<script src="js/core/Input.js?v=2.0.0"></script>
+<script src="js/core/Camera.js?v=2.0.0"></script>
+<script src="js/core/Audio.js?v=2.0.0"></script>
+<script src="js/objects/Coin.js?v=2.0.0"></script>
+<script src="js/enemy/Enemy.js?v=2.0.0"></script>
+<script src="js/player/Player.js?v=2.0.0"></script>
+<script src="js/systems/Collision.js?v=2.0.0"></script>
+<script src="js/ui/HUD.js?v=2.0.0"></script>
+<script src="js/core/Game.js?v=2.0.3"></script>
+<script src="js/main.js?v=2.0.0"></script>
+</body>
+</html>

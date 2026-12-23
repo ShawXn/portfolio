@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OntoMatch 智保匹配 —— AI驱动的个性化保险智能推荐系统</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+    background: linear-gradient(135deg, #0a1628 0%, #1a2a4a 50%, #0d1b36 100%);
+    color: #e0e8f5;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ===== 背景装饰 ===== */
+  body::before {
+    content: "";
+    position: fixed;
+    top: -50%; left: -50%;
+    width: 200%; height: 200%;
+    background:
+      radial-gradient(circle at 20% 30%, rgba(32, 128, 255, 0.08) 0%, transparent 40%),
+      radial-gradient(circle at 80% 70%, rgba(64, 196, 255, 0.06) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(100, 149, 237, 0.04) 0%, transparent 60%);
+    pointer-events: none;
+    z-index: 0;
+    animation: bgPulse 15s ease-in-out infinite alternate;
+  }
+  @keyframes bgPulse {
+    0% { transform: translate(0,0) scale(1); }
+    100% { transform: translate(-2%,-1%) scale(1.05); }
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px 20px 60px;
+  }
+
+  /* ===== 头部 ===== */
+  header {
+    text-align: center;
+    padding: 30px 0 40px;
+    position: relative;
+  }
+  header::after {
+    content: "";
+    position: absolute;
+    bottom: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 60%;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, #2a8fff, #4fc3f7, #2a8fff, transparent);
+  }
+  .logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .logo-icon {
+    width: 56px; height: 56px;
+    background: linear-gradient(135deg, #2a8fff 0%, #00e5ff 100%);
+    border-radius: 14px;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 4px 24px rgba(42, 143, 255, 0.4);
+    font-size: 28px;
+  }
+  .logo-text h1 {
+    font-size: 30px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #e8f4ff 0%, #4fc3f7 50%, #7dd3fc 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    letter-spacing: 1px;
+  }
+  .logo-text .subtitle {
+    font-size: 14px;
+    color: #7b9ec5;
+    margin-top: 4px;
+    letter-spacing: 4px;
+  }
+  .tagline {
+    margin-top: 18px;
+    font-size: 15px;
+    color: #8eb3d8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .tagline .chip {
+    padding: 5px 14px;
+    border: 1px solid rgba(79, 195, 247, 0.3);
+    border-radius: 20px;
+    background: rgba(42, 143, 255, 0.08);
+    font-size: 12px;
+    color: #9ecbef;
+  }
+
+  /* ===== 主体布局 ===== */
+  .main-grid {
+    display: grid;
+    grid-template-columns: 420px 1fr;
+    gap: 24px;
+    margin-top: 32px;
+  }
+  @media (max-width: 1024px) {
+    .main-grid { grid-template-columns: 1fr; }
+  }
+
+  /* ===== 通用卡片 ===== */
+  .card {
+    background: linear-gradient(145deg, rgba(22, 40, 72, 0.85) 0%, rgba(15, 28, 52, 0.9) 100%);
+    border: 1px solid rgba(79, 195, 247, 0.15);
+    border-radius: 18px;
+    backdrop-filter: blur(20px);
+    box-shadow: 0 8px 32px rgba(0, 20, 60, 0.4), inset 0 1px 0 rgba(255,255,255,0.05);
+  }
+  .card-header {
+    padding: 18px 22px;
+    border-bottom: 1px solid rgba(79, 195, 247, 0.1);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .card-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #d9ecff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .card-title .icon {
+    width: 32px; height: 32px;
+    background: linear-gradient(135deg, rgba(42, 143, 255, 0.2), rgba(0, 229, 255, 0.2));
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+  }
+
+  /* ===== 输入区 ===== */
+  .form-section {
+    position: sticky;
+    top: 20px;
+    align-self: start;
+  }
+  .form-body { padding: 22px; }
+  .form-group { margin-bottom: 22px; }
+  .form-label {
+    display: block;
+    font-size: 13px;
+    color: #8eb3d8;
+    margin-bottom: 8px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .form-label .req { color: #ff6b9d; margin-left: 4px; }
+
+  .input-wrapper {
+    position: relative;
+  }
+  .input-number, .select-input {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(10, 22, 44, 0.8);
+    border: 1.5px solid rgba(79, 195, 247, 0.2);
+    border-radius: 10px;
+    color: #e0e8f5;
+    font-size: 15px;
+    transition: all 0.25s ease;
+    outline: none;
+    font-family: inherit;
+  }
+  .input-number:focus, .select-input:focus {
+    border-color: #2a8fff;
+    box-shadow: 0 0 0 3px rgba(42, 143, 255, 0.15);
+    background: rgba(15, 32, 60, 0.9);
+  }
+  .input-number::-webkit-outer-spin-button,
+  .input-number::-webkit-inner-spin-button {
+    -webkit-appearance: none; margin: 0;
+  }
+
+  /* 险种类型切换 */
+  .type-tabs {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 22px;
+  }
+  .type-tab {
+    padding: 10px;
+    background: rgba(10, 22, 44, 0.6);
+    border: 1.5px solid rgba(79, 195, 247, 0.15);
+    border-radius: 10px;
+    color: #8eb3d8;
+    text-align: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    transition: all 0.2s;
+  }
+  .type-tab:hover { border-color: rgba(42, 143, 255, 0.4); color: #c6e0ff; }
+  .type-tab.active {
+    background: linear-gradient(135deg, rgba(42, 143, 255, 0.25), rgba(0, 229, 255, 0.15));
+    border-color: #2a8fff;
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(42, 143, 255, 0.2);
+  }
+
+  /* 多选健康异常 */
+  .health-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 4px;
+    scrollbar-width: thin;
+    scrollbar-color: #2a8fff transparent;
+  }
+  .health-chips::-webkit-scrollbar { width: 6px; }
+  .health-chips::-webkit-scrollbar-track { background: transparent; }
+  .health-chips::-webkit-scrollbar-thumb { background: rgba(42, 143, 255, 0.4); border-radius: 3px; }
+
+  .health-category-title {
+    width: 100%;
+    font-size: 11px;
+    color: #5c88b0;
+    font-weight: 700;
+    margin-top: 6px;
+    margin-bottom: 2px;
+    padding-left: 2px;
+    letter-spacing: 1px;
+  }
+  .health-category-title:first-child { margin-top: 0; }
+  .health-chip {
+    padding: 6px 12px;
+    background: rgba(10, 22, 44, 0.7);
+    border: 1px solid rgba(79, 195, 247, 0.18);
+    border-radius: 16px;
+    color: #9ecbef;
+    font-size: 12.5px;
+    cursor: pointer;
+    transition: all 0.2s;
+    user-select: none;
+  }
+  .health-chip:hover {
+    border-color: rgba(42, 143, 255, 0.5);
+    color: #c6e0ff;
+    transform: translateY(-1px);
+  }
+  .health-chip.selected {
+    background: linear-gradient(135deg, #1a5fcc, #2a8fff);
+    border-color: #4fc3f7;
+    color: #fff;
+    box-shadow: 0 3px 12px rgba(42, 143, 255, 0.35);
+  }
+
+  .search-box {
+    margin-bottom: 10px;
+  }
+  .search-box input {
+    width: 100%;
+    padding: 8px 12px;
+    background: rgba(10, 22, 44, 0.8);
+    border: 1px solid rgba(79, 195, 247, 0.2);
+    border-radius: 8px;
+    color: #e0e8f5;
+    font-size: 13px;
+    outline: none;
+  }
+  .search-box input:focus { border-color: #2a8fff; }
+
+  .selected-summary {
+    margin-top: 10px;
+    padding: 10px 14px;
+    background: rgba(42, 143, 255, 0.08);
+    border-radius: 8px;
+    font-size: 12.5px;
+    color: #7fb3e0;
+    border: 1px dashed rgba(42, 143, 255, 0.25);
+  }
+  .selected-summary b { color: #4fc3f7; }
+
+  /* 提交按钮 */
+  .submit-btn {
+    width: 100%;
+    margin-top: 8px;
+    padding: 15px;
+    background: linear-gradient(135deg, #1a5fcc 0%, #2a8fff 40%, #00b4d8 100%);
+    border: none;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    box-shadow: 0 6px 24px rgba(42, 143, 255, 0.4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+  }
+  .submit-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 32px rgba(42, 143, 255, 0.55);
+  }
+  .submit-btn:active { transform: translateY(0); }
+  .submit-btn:disabled {
+    opacity: 0.7; cursor: not-allowed; transform: none;
+  }
+  .btn-spinner {
+    width: 18px; height: 18px;
+    border: 2px solid rgba(255,255,255,0.3);
+    border-top-color: #fff;
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    display: none;
+  }
+  .submit-btn.loading .btn-spinner { display: block; }
+  .submit-btn.loading .btn-text { opacity: 0.8; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ===== 结果区 ===== */
+  .results-section { min-height: 400px; }
+  .results-body { padding: 22px; }
+
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 22px;
+  }
+  @media (max-width: 768px) { .stats-bar { grid-template-columns: repeat(2, 1fr); } }
+  .stat-item {
+    padding: 14px;
+    background: linear-gradient(135deg, rgba(42, 143, 255, 0.1), rgba(0, 229, 255, 0.06));
+    border: 1px solid rgba(79, 195, 247, 0.15);
+    border-radius: 12px;
+    text-align: center;
+  }
+  .stat-num {
+    font-size: 26px;
+    font-weight: 800;
+    background: linear-gradient(90deg, #4fc3f7, #7dd3fc);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .stat-label {
+    font-size: 11.5px;
+    color: #7b9ec5;
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  /* 产品卡片 */
+  .product-list { display: flex; flex-direction: column; gap: 14px; }
+  .product-card {
+    background: linear-gradient(145deg, rgba(18, 36, 64, 0.95), rgba(12, 24, 46, 0.95));
+    border: 1px solid rgba(79, 195, 247, 0.18);
+    border-radius: 14px;
+    padding: 18px 20px;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .product-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0;
+    width: 4px; height: 100%;
+    background: linear-gradient(180deg, #2a8fff, #00e5ff);
+    opacity: 0.8;
+  }
+  .product-card:hover {
+    transform: translateX(4px);
+    border-color: rgba(42, 143, 255, 0.4);
+    box-shadow: 0 8px 28px rgba(0, 30, 80, 0.5);
+  }
+
+  .product-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .product-name {
+    font-size: 17px;
+    font-weight: 700;
+    color: #e0f0ff;
+    margin-bottom: 4px;
+  }
+  .product-insurer {
+    font-size: 12.5px;
+    color: #7fb3e0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .product-badges { display: flex; flex-wrap: wrap; gap: 6px; }
+  .badge {
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+  .badge-type-critical {
+    background: linear-gradient(135deg, rgba(255, 107, 157, 0.18), rgba(255, 107, 157, 0.08));
+    border: 1px solid rgba(255, 107, 157, 0.35);
+    color: #ff8fb3;
+  }
+  .badge-type-medical {
+    background: linear-gradient(135deg, rgba(42, 143, 255, 0.2), rgba(0, 229, 255, 0.1));
+    border: 1px solid rgba(42, 143, 255, 0.35);
+    color: #6ec0ff;
+  }
+  .badge-strictness {
+    background: rgba(100, 200, 120, 0.15);
+    border: 1px solid rgba(100, 200, 120, 0.35);
+    color: #7ed693;
+  }
+  .badge-strictness-medium {
+    background: rgba(255, 193, 7, 0.12);
+    border: 1px solid rgba(255, 193, 7, 0.3);
+    color: #ffc952;
+  }
+  .badge-strictness-strict {
+    background: rgba(255, 82, 82, 0.12);
+    border: 1px solid rgba(255, 82, 82, 0.3);
+    color: #ff7a7a;
+  }
+
+  .conclusion-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: rgba(100, 200, 120, 0.08);
+    border-radius: 8px;
+    margin-bottom: 12px;
+    border-left: 3px solid #4ade80;
+  }
+  .conclusion-row.conditional {
+    background: rgba(255, 193, 7, 0.08);
+    border-left-color: #ffc952;
+  }
+  .conclusion-row.excluded {
+    background: rgba(255, 107, 157, 0.06);
+    border-left-color: #ff6b9d;
+  }
+  .conclusion-icon { font-size: 18px; }
+  .conclusion-label { font-size: 13px; color: #7fb3e0; }
+  .conclusion-text {
+    font-size: 14px;
+    font-weight: 700;
+    color: #c7ebd6;
+  }
+  .conclusion-row.conditional .conclusion-text { color: #ffe2a1; }
+  .conclusion-row.excluded .conclusion-text { color: #ffb3cc; }
+
+  .reason-text {
+    font-size: 13.5px;
+    color: #a9c4de;
+    line-height: 1.75;
+    padding: 10px 0;
+  }
+  .reason-text .hl {
+    color: #4fc3f7;
+    font-weight: 600;
+  }
+  .reason-text .good { color: #7ed693; font-weight: 600; }
+  .reason-text .warn { color: #ffc952; font-weight: 600; }
+
+  .product-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-top: 10px;
+    padding-top: 12px;
+    border-top: 1px dashed rgba(79, 195, 247, 0.12);
+  }
+  .meta-item {
+    font-size: 12px;
+    color: #7b9ec5;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .meta-item .dot {
+    width: 4px; height: 4px;
+    background: #2a8fff;
+    border-radius: 50%;
+  }
+
+  .actions-row {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+    gap: 8px;
+  }
+  .action-btn {
+    padding: 6px 14px;
+    background: rgba(42, 143, 255, 0.1);
+    border: 1px solid rgba(42, 143, 255, 0.3);
+    border-radius: 8px;
+    color: #6ec0ff;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .action-btn:hover {
+    background: rgba(42, 143, 255, 0.2);
+    border-color: #2a8fff;
+    color: #fff;
+  }
+
+  /* 推理依据模态 */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(4, 12, 28, 0.85);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    width: 100%;
+    max-width: 720px;
+    max-height: 85vh;
+    background: linear-gradient(145deg, #132744 0%, #0d1b36 100%);
+    border: 1px solid rgba(79, 195, 247, 0.25);
+    border-radius: 18px;
+    box-shadow: 0 20px 60px rgba(0, 10, 30, 0.6);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .modal-header {
+    padding: 18px 24px;
+    border-bottom: 1px solid rgba(79, 195, 247, 0.12);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .modal-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: #e0f0ff;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .modal-close {
+    width: 32px; height: 32px;
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 8px;
+    color: #8eb3d8;
+    cursor: pointer;
+    font-size: 16px;
+    transition: all 0.2s;
+  }
+  .modal-close:hover { background: rgba(255,107,157,0.15); color: #ff8fb3; }
+  .modal-body {
+    padding: 20px 24px;
+    overflow-y: auto;
+    scrollbar-width: thin;
+  }
+
+  .reasoning-chain { display: flex; flex-direction: column; gap: 16px; }
+  .reasoning-step {
+    padding: 14px 16px;
+    background: rgba(10, 22, 44, 0.7);
+    border-radius: 10px;
+    border-left: 3px solid;
+    position: relative;
+  }
+  .step-input { border-left-color: #2a8fff; }
+  .step-match { border-left-color: #00b4d8; }
+  .step-exception { border-left-color: #ffc952; }
+  .step-conclusion { border-left-color: #4ade80; }
+
+  .step-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .step-badge {
+    padding: 2px 10px;
+    border-radius: 10px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .step-input .step-badge { background: rgba(42,143,255,0.2); color: #6ec0ff; }
+  .step-match .step-badge { background: rgba(0,180,216,0.2); color: #4fc3f7; }
+  .step-exception .step-badge { background: rgba(255,201,82,0.2); color: #ffc952; }
+  .step-conclusion .step-badge { background: rgba(74,222,128,0.2); color: #7ed693; }
+  .step-title { font-size: 14px; font-weight: 700; color: #d9ecff; }
+  .step-content { font-size: 13px; color: #a9c4de; line-height: 1.7; }
+  .step-content .code-ref {
+    font-family: "Consolas", monospace;
+    font-size: 11.5px;
+    padding: 2px 6px;
+    background: rgba(42, 143, 255, 0.1);
+    border-radius: 4px;
+    color: #7fb3e0;
+  }
+  .chain-arrow {
+    text-align: center;
+    color: #2a8fff;
+    font-size: 16px;
+    opacity: 0.6;
+  }
+
+  /* 空状态 */
+  .empty-state {
+    padding: 80px 20px;
+    text-align: center;
+  }
+  .empty-icon {
+    font-size: 64px;
+    opacity: 0.3;
+    margin-bottom: 20px;
+  }
+  .empty-title {
+    font-size: 18px;
+    color: #7fb3e0;
+    margin-bottom: 10px;
+  }
+  .empty-desc {
+    font-size: 13.5px;
+    color: #5c88b0;
+    max-width: 400px;
+    margin: 0 auto;
+    line-height: 1.7;
+  }
+
+  /* 拒保产品折叠区 */
+  .rejected-section { margin-top: 30px; }
+  .rejected-toggle {
+    width: 100%;
+    padding: 12px 18px;
+    background: rgba(255, 107, 157, 0.06);
+    border: 1px solid rgba(255, 107, 157, 0.2);
+    border-radius: 10px;
+    color: #ff8fb3;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    transition: all 0.2s;
+  }
+  .rejected-toggle:hover { background: rgba(255, 107, 157, 0.12); }
+  .rejected-body {
+    display: none;
+    margin-top: 14px;
+  }
+  .rejected-body.open { display: block; }
+  .rejected-item {
+    padding: 12px 16px;
+    margin-bottom: 8px;
+    background: rgba(255, 107, 157, 0.04);
+    border: 1px solid rgba(255, 107, 157, 0.12);
+    border-radius: 10px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .rejected-name { font-size: 13.5px; color: #c6dff5; font-weight: 600; }
+  .rejected-reason { font-size: 12px; color: #ff9ab8; }
+
+  /* 排序选项 */
+  .sort-bar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 8px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .sort-label { font-size: 12.5px; color: #7b9ec5; }
+  .sort-btn {
+    padding: 6px 12px;
+    background: rgba(10, 22, 44, 0.7);
+    border: 1px solid rgba(79, 195, 247, 0.15);
+    border-radius: 8px;
+    color: #8eb3d8;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .sort-btn:hover { border-color: rgba(42, 143, 255, 0.4); }
+  .sort-btn.active {
+    background: rgba(42, 143, 255, 0.15);
+    border-color: #2a8fff;
+    color: #fff;
+  }
+
+  /* footer */
+  footer {
+    margin-top: 50px;
+    text-align: center;
+    padding: 24px;
+    border-top: 1px solid rgba(79, 195, 247, 0.1);
+    font-size: 12px;
+    color: #5c88b0;
+    line-height: 1.7;
+  }
+  footer .legal { opacity: 0.7; margin-top: 6px; }
+</style>
+</head>
+<body>
+
+<div class="container">
+
+  <header>
+    <div class="logo">
+      <div class="logo-icon">🛡️</div>
+      <div class="logo-text">
+        <h1>OntoMatch 智保匹配</h1>
+        <div class="subtitle">AI · ONTOLOGY · INSURANCE</div>
+      </div>
+    </div>
+    <div class="tagline">
+      <span class="chip">🤖 本体语义驱动</span>
+      <span class="chip">📋 20款真实产品条款</span>
+      <span class="chip">🧬 健康告知精准映射</span>
+      <span class="chip">⚡ 智能核保推理</span>
+    </div>
+  </header>
+
+  <div class="main-grid">
+
+    <!-- ====== 输入区 ====== -->
+    <div class="form-section card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">📝</span>用户信息输入</div>
+      </div>
+      <div class="form-body">
+
+        <!-- 险种类型 -->
+        <div class="type-tabs">
+          <div class="type-tab active" data-type="all">全部推荐</div>
+          <div class="type-tab" data-type="critical">重疾险</div>
+          <div class="type-tab" data-type="medical">医疗险</div>
+        </div>
+
+        <!-- 年龄 -->
+        <div class="form-group">
+          <label class="form-label">投保年龄<span class="req">*</span><span style="float:right;color:#5c88b0;font-weight:400;">（周岁，0-100）</span></label>
+          <div class="input-wrapper">
+            <input type="number" id="ageInput" class="input-number" min="0" max="100" placeholder="请输入被保险人周岁年龄，例如 30" value="30">
+          </div>
+        </div>
+
+        <!-- 性别（少儿/成人区分辅助） -->
+        <div class="form-group">
+          <label class="form-label">被保险人类型</label>
+          <select id="audienceSelect" class="select-input">
+            <option value="adult">成人（18周岁以上）</option>
+            <option value="child">未成年人（0-17周岁）</option>
+            <option value="senior">中老年人（50周岁以上）</option>
+            <option value="pregnant">孕期/产后女性</option>
+          </select>
+        </div>
+
+        <!-- 健康异常 -->
+        <div class="form-group">
+          <label class="form-label">健康异常情况（可多选，若无异常可不选）</label>
+          <div class="search-box">
+            <input type="text" id="healthSearch" placeholder="🔍 搜索疾病/症状，如：结节、高血压、糖尿病...">
+          </div>
+          <div class="health-chips" id="healthChips"></div>
+          <div class="selected-summary" id="selectedSummary">
+            已选择 <b id="selectedCount">0</b> 项健康异常 · 若为健康体可直接匹配
+          </div>
+        </div>
+
+        <button class="submit-btn" id="matchBtn">
+          <span class="btn-spinner"></span>
+          <span class="btn-text">🚀 开 始 智 能 匹 配</span>
+        </button>
+
+      </div>
+    </div>
+
+    <!-- ====== 结果区 ====== -->
+    <div class="results-section card">
+      <div class="card-header">
+        <div class="card-title"><span class="icon">🎯</span>智能推荐结果</div>
+        <div style="font-size:12px;color:#5c88b0;">基于条款数据的本体推理匹配</div>
+      </div>
+      <div class="results-body">
+
+        <div id="resultsArea">
+          <div class="empty-state">
+            <div class="empty-icon">🔍</div>
+            <div class="empty-title">请输入用户信息后开始匹配</div>
+            <div class="empty-desc">
+              系统将基于您提供的 10 款重疾险 + 10 款医疗险的真实条款与健康告知数据，
+              通过 OntoMatch 本体语义映射算法，综合年龄、健康异常、核保宽松度等维度，
+              为您筛选可投保产品并提供完整的推理依据。
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <footer>
+    <div>OntoMatch 智保匹配 · AI驱动的个性化保险智能推荐系统 Demo</div>
+    <div class="legal">
+      本演示基于项目文件夹内20份保险条款解析数据（Markdown/JSON）生成，推荐结果仅供演示参考，不构成投保建议。<br>
+      核保结论系基于健康告知与条款免责的逻辑推理，实际投保请以保险公司官方核保结论为准。
+    </div>
+  </footer>
+
+</div>
+
+<!-- 推理依据 模态 -->
+<div class="modal-overlay" id="reasoningModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title">
+        <span style="font-size:20px;">🧠</span>
+        <span id="modalProductName">推理依据</span>
+      </div>
+      <button class="modal-close" id="closeModal">✕</button>
+    </div>
+    <div class="modal-body" id="reasoningBody"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================================
+ *  OntoMatch 保险智能推荐系统 —— 核心数据与算法
+ *  所有产品数据与健康告知规则均基于项目文件夹中的 20 份真实解析文件
+ *  - 10款重疾险：保险1.md ~ 保险10.md
+ *  - 10款医疗险：10个JSON解析文件
+ * ========================================================================== */
+
+// ========== 1. 健康异常分类选项（从文件数据中提取） ==========
+const HEALTH_OPTIONS = [
+  // --- 肿瘤及增生类 ---
+  { cat: "肿瘤及增生类", name: "甲状腺结节" },
+  { cat: "肿瘤及增生类", name: "乳腺结节" },
+  { cat: "肿瘤及增生类", name: "肺结节/磨玻璃影" },
+  { cat: "肿瘤及增生类", name: "恶性肿瘤/癌症史" },
+  { cat: "肿瘤及增生类", name: "原位癌/癌前病变" },
+  { cat: "肿瘤及增生类", name: "息肉（胃肠/胆囊/宫颈）" },
+  { cat: "肿瘤及增生类", name: "囊肿（肝/肾/卵巢）" },
+  { cat: "肿瘤及增生类", name: "子宫肌瘤/子宫内膜异位" },
+  { cat: "肿瘤及增生类", name: "不明性质肿块/淋巴结肿大" },
+  // --- 心脑血管类 ---
+  { cat: "心脑血管类", name: "高血压（1级/2级/3级）" },
+  { cat: "心脑血管类", name: "冠心病/心肌缺血/心绞痛" },
+  { cat: "心脑血管类", name: "心肌梗死/冠脉支架史" },
+  { cat: "心脑血管类", name: "脑梗死/脑出血/脑卒中" },
+  { cat: "心脑血管类", name: "心律失常/心律不齐" },
+  { cat: "心脑血管类", name: "动脉硬化/斑块形成" },
+  // --- 内分泌代谢类 ---
+  { cat: "内分泌代谢类", name: "糖尿病（1/2型）" },
+  { cat: "内分泌代谢类", name: "甲状腺功能异常（甲亢/甲减）" },
+  { cat: "内分泌代谢类", name: "甲状腺炎" },
+  { cat: "内分泌代谢类", name: "高血脂（高胆固醇/高甘油三酯）" },
+  { cat: "内分泌代谢类", name: "高尿酸/痛风" },
+  { cat: "内分泌代谢类", name: "多囊卵巢综合征" },
+  { cat: "内分泌代谢类", name: "肥胖（BMI≥28）" },
+  // --- 呼吸系统类 ---
+  { cat: "呼吸系统类", name: "哮喘" },
+  { cat: "呼吸系统类", name: "慢性支气管炎" },
+  { cat: "呼吸系统类", name: "慢阻肺/肺气肿" },
+  { cat: "呼吸系统类", name: "肺结核（已治愈/活动性）" },
+  { cat: "呼吸系统类", name: "睡眠呼吸暂停综合征" },
+  // --- 消化系统类 ---
+  { cat: "消化系统类", name: "慢性胃炎/胃溃疡" },
+  { cat: "消化系统类", name: "肠炎/结肠炎" },
+  { cat: "消化系统类", name: "溃疡性结肠炎/克罗恩病" },
+  { cat: "消化系统类", name: "肝炎（乙肝/丙肝）" },
+  { cat: "消化系统类", name: "乙肝病毒携带（大三阳/小三阳）" },
+  { cat: "消化系统类", name: "脂肪肝（轻/中/重度）" },
+  { cat: "消化系统类", name: "肝硬化" },
+  { cat: "消化系统类", name: "胆囊结石/胆囊炎" },
+  { cat: "消化系统类", name: "胰腺炎" },
+  // --- 泌尿生殖类 ---
+  { cat: "泌尿生殖类", name: "慢性肾病/肾炎" },
+  { cat: "泌尿生殖类", name: "肾结石/肾囊肿" },
+  { cat: "泌尿生殖类", name: "肾功能不全/尿蛋白阳性" },
+  { cat: "泌尿生殖类", name: "前列腺炎/前列腺增生" },
+  { cat: "泌尿生殖类", name: "宫颈上皮内瘤变CIN" },
+  { cat: "泌尿生殖类", name: "妊娠并发症/孕中晚期" },
+  // --- 血液免疫类 ---
+  { cat: "血液免疫类", name: "贫血（缺铁性/地贫）" },
+  { cat: "血液免疫类", name: "再生障碍性贫血/白血病" },
+  { cat: "血液免疫类", name: "血小板减少/紫癜" },
+  { cat: "血液免疫类", name: "类风湿性关节炎" },
+  { cat: "血液免疫类", name: "系统性红斑狼疮" },
+  { cat: "血液免疫类", name: "强直性脊柱炎" },
+  // --- 神经精神类 ---
+  { cat: "神经精神类", name: "癫痫" },
+  { cat: "神经精神类", name: "帕金森病" },
+  { cat: "神经精神类", name: "多发性硬化/重症肌无力" },
+  { cat: "神经精神类", name: "阿尔茨海默病/痴呆" },
+  { cat: "神经精神类", name: "抑郁症/焦虑症" },
+  { cat: "神经精神类", name: "精神分裂症/双相情感障碍" },
+  { cat: "神经精神类", name: "偏头痛/晕厥/眩晕症" },
+  // --- 肌肉骨骼类 ---
+  { cat: "肌肉骨骼类", name: "颈椎病" },
+  { cat: "肌肉骨骼类", name: "腰椎间盘突出/腰椎病" },
+  { cat: "肌肉骨骼类", name: "关节炎/风湿性关节炎" },
+  { cat: "肌肉骨骼类", name: "强直性脊柱炎（脊柱关节病）" },
+  { cat: "肌肉骨骼类", name: "股骨头坏死" },
+  // --- 眼科耳鼻喉 ---
+  { cat: "眼科耳鼻喉口腔", name: "白内障" },
+  { cat: "眼科耳鼻喉口腔", name: "青光眼" },
+  { cat: "眼科耳鼻喉口腔", name: "高度近视（≥800度）/屈光不正" },
+  { cat: "眼科耳鼻喉口腔", name: "鼻炎/鼻窦炎/慢性咽炎" },
+  { cat: "眼科耳鼻喉口腔", name: "听力下降/中耳炎" },
+  // --- 生活习惯及其他 ---
+  { cat: "生活习惯及其他", name: "体检异常（结节/指标偏高）" },
+  { cat: "生活习惯及其他", name: "2年内住院/手术史" },
+  { cat: "生活习惯及其他", name: "长期服药（≥30天）" },
+  { cat: "生活习惯及其他", name: "吸烟史（≥15支/日）" },
+  { cat: "生活习惯及其他", name: "酗酒史/酒精依赖" },
+  { cat: "生活习惯及其他", name: "家族病史（癌症/糖尿病/遗传病）" },
+  { cat: "生活习惯及其他", name: "先天性疾病/遗传性疾病" },
+  { cat: "生活习惯及其他", name: "过去被保险公司拒保/加费" },
+  { cat: "生活习惯及其他", name: "早产儿/低体重儿（2岁以下适用）" },
+];
+
+// ========== 2. 重疾险产品数据（基于保险1.md ~ 保险10.md） ==========
+const CRITICAL_PRODUCTS = [
+  {
+    id: "P01",
+    name: "君龙健康美满F款重大疾病保险（互联网）",
+    shortName: "君龙健康美满F款",
+    insurer: "君龙人寿保险有限公司",
+    category: "重疾险",
+    subCategory: "标准型",
+    target: "全年龄段",
+    minAge: 28, maxAge: 65,
+    ageUnit: "days-65years",
+    term: "终身",
+    waitingPeriod: "180天",
+    strictnessScore: 6.0,
+    diseases: { critical: 110, moderate: 35, mild: 40 },
+    features: ["重疾医疗费用保险金","肺/乳腺/甲状腺结节关爱金","恶性肿瘤拓展金"],
+    // 可承保的健康异常（相对宽松）：key=异常名，value=核保结论类型
+    canCover: {
+      "甲状腺结节": "conditional",   // 1-2级小结节可标体
+      "乳腺结节": "conditional",
+      "肺结节/磨玻璃影": "conditional",
+      "轻度脂肪肝": "ok",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "高尿酸/痛风": "conditional",
+      "慢性胃炎/胃溃疡": "conditional",
+      "颈椎病": "ok",
+      "腰椎间盘突出/腰椎病": "conditional",
+      "鼻炎/鼻窦炎/慢性咽炎": "ok",
+      "高度近视（≥800度）/屈光不正": "conditional",
+      "2年内住院/手术史": "conditional",
+      "体检异常（结节/指标偏高）": "conditional",
+      "吸烟史（≥15支/日）": "conditional",
+      "家族病史（癌症/糖尿病/遗传病）": "conditional",
+    },
+    // 直接拒保/无法承保
+    cannotCover: ["恶性肿瘤/癌症史","原位癌/癌前病变","糖尿病（1/2型）","肝硬化","慢性肾病/肾炎","肾功能不全/尿蛋白阳性","再生障碍性贫血/白血病","系统性红斑狼疮","精神分裂症/双相情感障碍","癫痫","帕金森病","先天性疾病/遗传性疾病"],
+    // 核保依据摘要
+    underwritingRef: "产品1第(五)健康告知Q2(1)-Q2(12)、Q3、Q4(1)-Q4(2)；例外清单：急性呼吸道感染、轻中度脂肪肝、新生儿卵圆孔自愈、颈椎病等",
+    noduleFriendly: true,
+  },
+  {
+    id: "P02",
+    name: "复星保德信星未来J/H/I款重大疾病保险",
+    shortName: "复星保德信星未来",
+    insurer: "复星保德信人寿保险有限公司",
+    category: "重疾险",
+    subCategory: "标准型",
+    target: "少儿",
+    minAge: 28, maxAge: 17,
+    ageUnit: "days-17years",
+    term: "30年/终身/至70岁",
+    waitingPeriod: "180天",
+    strictnessScore: 6.5,
+    diseases: { critical: 125, moderate: 30, mild: 43 },
+    features: ["少儿特定疾病20种","罕见疾病20种","先天性疾病保障","严重肥胖手术关爱金"],
+    canCover: {
+      "早产儿/低体重儿（2岁以下适用）": "conditional",
+      "轻度脂肪肝": "ok",
+      "鼻炎/鼻窦炎/慢性咽炎": "ok",
+      "哮喘": "conditional",
+      "慢性胃炎/胃溃疡": "conditional",
+      "贫血（缺铁性/地贫）": "conditional",
+      "家族病史（癌症/糖尿病/遗传病）": "conditional",
+      "2年内住院/手术史": "conditional",
+      "体检异常（结节/指标偏高）": "conditional",
+    },
+    cannotCover: ["恶性肿瘤/癌症史","原位癌/癌前病变","糖尿病（1/2型）","肝硬化","慢性肾病/肾炎","癫痫","系统性红斑狼疮","精神分裂症/双相情感障碍","先天性疾病/遗传性疾病"],
+    underwritingRef: "产品2健康告知12类疾病+投保人7项告知；第(五)Q5：2周岁以下早产/低体重须告知",
+  },
+  {
+    id: "P03",
+    name: "北京人寿京康宝宝重大疾病保险",
+    shortName: "北京人寿京康宝宝",
+    insurer: "北京人寿保险股份有限公司",
+    category: "重疾险",
+    subCategory: "标准型",
+    target: "少儿",
+    minAge: 28, maxAge: 17,
+    ageUnit: "days-17years",
+    term: "30年/终身/至85岁",
+    waitingPeriod: "180天",
+    strictnessScore: 6.0,
+    diseases: { critical: 125, moderate: 30, mild: 43 },
+    features: ["少儿特定疾病20种","罕见病20种","重疾多次给付"],
+    canCover: {
+      "早产儿/低体重儿（2岁以下适用）": "conditional",
+      "轻度脂肪肝": "ok",
+      "鼻炎/鼻窦炎/慢性咽炎": "ok",
+      "哮喘": "conditional",
+      "慢性胃炎/胃溃疡": "conditional",
+      "贫血（缺铁性/地贫）": "conditional",
+    },
+    cannotCover: ["恶性肿瘤/癌症史","原位癌/癌前病变","糖尿病（1/2型）","肝硬化","癫痫","精神分裂症/双相情感障碍"],
+    underwritingRef: "产品3健康告知Q1-Q6结构",
+  },
+  {
+    id: "P04",
+    name: "君龙小青龙8号D款重大疾病保险",
+    shortName: "君龙小青龙8号D款",
+    insurer: "君龙人寿保险有限公司",
+    category: "重疾险",
+    subCategory: "标准型",
+    target: "少儿",
+    minAge: 28, maxAge: 17,
+    ageUnit: "days-17years",
+    term: "终身",
+    waitingPeriod: "180天",
+    strictnessScore: 6.0,
+    diseases: { critical: 128, moderate: 30, mild: 52 },
+    features: ["重疾6次给付","少儿特定/罕见病各20种","住院定额给付E款附加"],
+    canCover: {
+      "早产儿/低体重儿（2岁以下适用）": "conditional",
+      "轻度脂肪肝": "ok",
+      "鼻炎/鼻窦炎/慢性咽炎": "ok",
+      "哮喘": "conditional",
+      "慢性胃炎/胃溃疡": "conditional",
+    },
+    cannotCover: ["恶性肿瘤/癌症史","原位癌/癌前病变","糖尿病（1/2型）","肝硬化","癫痫"],
+    underwritingRef: "产品4健康告知12类分类问询",
+  },
+  {
+    id: "P05",
+    name: "海保臻享生活2号重大疾病保险",
+    shortName: "海保臻享生活2号",
+    insurer: "海保人寿保险股份有限公司",
+    category: "重疾险",
+    subCategory: "标准型",
+    target: "全年龄段",
+    minAge: 28, maxAge: 60,
+    ageUnit: "days-60years",
+    term: "终身",
+    waitingPeriod: "180天",
+    strictnessScore: 6.5,
+    diseases: { critical: 110, moderate: 35, mild: 40 },
+    features: ["重疾多次给付","结节关爱金（肺/乳腺/甲状腺）"],
+    canCover: {
+      "甲状腺结节": "conditional",
+      "乳腺结节": "conditional",
+      "肺结节/磨玻璃影": "conditional",
+      "轻度脂肪肝": "ok",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "高尿酸/痛风": "conditional",
+      "颈椎病": "ok",
+      "腰椎间盘突出/腰椎病": "conditional",
+    },
+    cannotCover: ["恶性肿瘤/癌症史","糖尿病（1/2型）","肝硬化","慢性肾病/肾炎","再生障碍性贫血/白血病","系统性红斑狼疮","癫痫"],
+    underwritingRef: "产品5健康告知第(五)部分：12类疾病分类问询，结节存在即触发，分级后1-2级可标体",
+    noduleFriendly: true,
+  },
+  {
+    id: "P06",
+    name: "复星联合医联有盟重大疾病保险",
+    shortName: "复星联合医联有盟",
+    insurer: "复星联合健康保险股份有限公司",
+    category: "重疾险",
+    subCategory: "严格型",
+    target: "全年龄段",
+    minAge: 18, maxAge: 60,
+    ageUnit: "18-60years",
+    term: "定期",
+    waitingPeriod: "90天",
+    strictnessScore: 7.5,
+    diseases: { critical: 120, moderate: 30, mild: 45 },
+    features: ["等待期短（90天）","定期消费型"],
+    canCover: {
+      "轻度脂肪肝": "ok",
+      "鼻炎/鼻窦炎/慢性咽炎": "ok",
+      "颈椎病": "conditional",
+    },
+    cannotCover: ["甲状腺结节","乳腺结节","肺结节/磨玻璃影","高血压（1级/2级/3级）","糖尿病（1/2型）","乙型及丙型肝炎","慢性胃炎/胃溃疡","哮喘","高血脂（高胆固醇/高甘油三酯）","高尿酸/痛风"],
+    underwritingRef: "产品6无投保人豁免，健康告知问询严格，几乎所有慢病史均触发",
+  },
+  {
+    id: "P07",
+    name: "复星妈咪保贝爱常在B款少儿重大疾病保险",
+    shortName: "复星妈咪保贝爱常在B款",
+    insurer: "复星联合健康保险股份有限公司",
+    category: "重疾险",
+    subCategory: "标准型",
+    target: "少儿",
+    minAge: 28, maxAge: 17,
+    ageUnit: "days-17years",
+    term: "30年/至70岁/终身",
+    waitingPeriod: "180天",
+    strictnessScore: 6.0,
+    diseases: { critical: 135, moderate: 30, mild: 50 },
+    features: ["少儿特定/罕见病各20种","可选责任8项","一般医疗金/住院津贴"],
+    canCover: {
+      "早产儿/低体重儿（2岁以下适用）": "conditional",
+      "轻度脂肪肝": "ok",
+      "鼻炎/鼻窦炎/慢性咽炎": "ok",
+      "哮喘": "conditional",
+      "慢性胃炎/胃溃疡": "conditional",
+      "贫血（缺铁性/地贫）": "conditional",
+    },
+    cannotCover: ["恶性肿瘤/癌症史","原位癌/癌前病变","糖尿病（1/2型）","肝硬化","癫痫","系统性红斑狼疮"],
+    underwritingRef: "产品7健康告知分类：保险经历、既往病史12类、近期症状、检查就医、儿童/女性特问",
+  },
+  {
+    id: "P08",
+    name: "人保无敌宝宝2.0少儿重大疾病保险",
+    shortName: "人保无敌宝宝2.0",
+    insurer: "中国人民人寿保险股份有限公司",
+    category: "重疾险",
+    subCategory: "宽松型",
+    target: "少儿",
+    minAge: 28, maxAge: 17,
+    ageUnit: "days-17years",
+    term: "至23周岁",
+    waitingPeriod: "90天",
+    strictnessScore: 4.5,
+    diseases: { critical: 125, moderate: 20, mild: 40 },
+    features: ["宽松型少儿定期重疾","等待期短（90天）","少儿特定/罕见病20种"],
+    canCover: {
+      "早产儿/低体重儿（2岁以下适用）": "conditional",
+      "轻度脂肪肝": "ok",
+      "鼻炎/鼻窦炎/慢性咽炎": "ok",
+      "哮喘": "conditional",
+      "慢性胃炎/胃溃疡": "ok",
+      "贫血（缺铁性/地贫）": "conditional",
+      "2年内住院/手术史": "conditional",
+      "体检异常（结节/指标偏高）": "conditional",
+    },
+    cannotCover: ["恶性肿瘤/癌症史","糖尿病（1/2型）","肝硬化","癫痫"],
+    underwritingRef: "产品8计划1-4选择替代传统可选；健康告知例外清单范围宽，问询严格程度评分4.5/10（宽松）",
+  },
+  {
+    id: "P09",
+    name: "复星完美人生2.0重大疾病保险",
+    shortName: "复星完美人生2.0",
+    insurer: "复星联合健康保险股份有限公司",
+    category: "重疾险",
+    subCategory: "标准型",
+    target: "全年龄段",
+    minAge: 28, maxAge: 60,
+    ageUnit: "days-60years",
+    term: "定期",
+    waitingPeriod: "180天",
+    strictnessScore: 6.5,
+    diseases: { critical: 135, moderate: 30, mild: 50 },
+    features: ["女性特定疾病额外给付","特定心脑血管重疾","可选责任7项"],
+    canCover: {
+      "轻度脂肪肝": "ok",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "高尿酸/痛风": "conditional",
+      "宫颈炎/宫颈柱状上皮异位": "ok",
+      "子宫肌瘤/子宫内膜异位": "conditional",
+      "卵巢囊肿": "conditional",
+    },
+    cannotCover: ["甲状腺结节","乳腺结节","肺结节/磨玻璃影","恶性肿瘤/癌症史","糖尿病（1/2型）","乙肝病毒携带（大三阳/小三阳）","系统性红斑狼疮","癫痫"],
+    underwritingRef: "产品9第(五)健康告知Q6(1)-Q6(2)女性特问；定位定期成人重疾，含女性专属重疾设计",
+  },
+  {
+    id: "P10",
+    name: "众安在线个人重大疾病保险（互联网2025版B款）",
+    shortName: "众安个人重疾险2025版B款",
+    insurer: "众安在线财产保险股份有限公司",
+    category: "重疾险",
+    subCategory: "宽松型",
+    target: "全年龄段",
+    minAge: 28, maxAge: 70,
+    ageUnit: "days-70years",
+    term: "一年期（不保证续保）",
+    waitingPeriod: "90天",
+    strictnessScore: 5.5,
+    diseases: { critical: 160, moderate: 30, mild: 60 },
+    features: ["160种重疾最多","60种轻症最多","一年期可续保至105岁","8大类例外清单"],
+    canCover: {
+      "轻度脂肪肝": "ok",
+      "胆囊结石/胆囊炎": "conditional",
+      "息肉（胃肠/胆囊/宫颈）": "conditional",
+      "囊肿（肝/肾/卵巢）": "conditional",
+      "痔疮": "ok",
+      "前列腺炎/前列腺增生": "conditional",
+      "骨折已愈": "ok",
+      "痤疮/湿疹/皮炎": "ok",
+      "牙周炎/龋齿": "ok",
+      "鼻炎/鼻窦炎/慢性咽炎": "ok",
+      "高度近视（≥800度）/屈光不正": "conditional",
+      "婴幼儿黄疸（非病理性）": "ok",
+      "手足口病（非重症）": "ok",
+      "体检异常（结节/指标偏高）": "conditional",
+      "2年内住院/手术史": "conditional",
+      "吸烟史（≥15支/日）": "conditional",
+    },
+    cannotCover: ["恶性肿瘤/癌症史","原位癌/癌前病变","糖尿病（1/2型）","肝硬化","慢性肾病/肾炎","再生障碍性贫血/白血病","系统性红斑狼疮","精神分裂症/双相情感障碍","癫痫","帕金森病"],
+    underwritingRef: "产品10第(二)健康告知：8大类例外事项（妇产科/呼吸科/消化科/骨科/泌尿科/皮肤科/五官科/儿科），严格程度评分5.5/10",
+  },
+];
+
+// ========== 3. 医疗险产品数据（基于10份JSON解析文件） ==========
+const MEDICAL_PRODUCTS = [
+  {
+    id: "M01",
+    name: "中国人保金医保3号百万医疗险（保证续保20年）",
+    shortName: "人保金医保3号",
+    insurer: "中国人民人寿保险股份有限公司",
+    category: "医疗险",
+    type: "长期百万医疗（保证续保20年）",
+    minAge: 0, maxAge: 60,
+    ageUnit: "0-60years",
+    waitingPeriod: "90天",
+    strictnessScore: 6.5,
+    benefits: ["一般医疗200万","轻中症医疗200万","重疾医疗（120种6组）","院外特药200万","住院津贴200元/天"],
+    canCover: {
+      "轻度脂肪肝": "ok",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "高尿酸/痛风": "conditional",
+      "慢性胃炎/胃溃疡": "conditional",
+      "颈椎病": "conditional",
+      "腰椎间盘突出/腰椎病": "conditional",
+      "鼻炎/鼻窦炎/慢性咽炎": "conditional",
+      "2年内住院/手术史": "conditional",
+      "体检异常（结节/指标偏高）": "conditional",
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","原位癌/癌前病变","甲状腺结节","乳腺结节","肺结节/磨玻璃影",
+      "高血压（1级/2级/3级）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史","脑梗死/脑出血/脑卒中",
+      "糖尿病（1/2型）","帕金森病","癫痫","慢阻肺/肺气肿",
+      "慢性肾病/肾炎","肾功能不全/尿蛋白阳性","肝炎（乙肝/丙肝）","乙肝病毒携带（大三阳/小三阳）","肝硬化",
+      "克罗恩病","溃疡性结肠炎","再生障碍性贫血/白血病","系统性红斑狼疮","类风湿性关节炎",
+      "先天性疾病/遗传性疾病","精神分裂症/双相情感障碍"
+    ],
+    underwritingRef: "人保金医保3号JSON 任务2 问题4：4条主告知，覆盖面广——肿瘤/结节/心脑血管/神经/呼吸/肾/消化/血液风湿/内分泌/妇科/先天遗传艾滋；问题3：近1年检查异常+症状；问题2：近2年住院/手术"
+  },
+  {
+    id: "M02",
+    name: "申能财险成人住院万元护2024",
+    shortName: "申能财险成人住院万元护",
+    insurer: "申能财产保险股份有限公司",
+    category: "医疗险",
+    type: "小额住院医疗（万元护）",
+    minAge: 18, maxAge: 60,
+    ageUnit: "18-60years",
+    waitingPeriod: "约定",
+    strictnessScore: 5.5,
+    benefits: ["小额住院医疗（1万元左右）","保费低廉","无重疾医疗责任"],
+    canCover: {
+      "轻度脂肪肝": "ok",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "高尿酸/痛风": "conditional",
+      "慢性胃炎/胃溃疡": "conditional",
+      "颈椎病": "ok",
+      "腰椎间盘突出/腰椎病": "excluded",  // 脊椎类疾病免责
+      "鼻炎/鼻窦炎/慢性咽炎": "conditional",
+      "2年内住院/手术史": "conditional",
+      "体检异常（结节/指标偏高）": "conditional",
+      "白内障": "excluded",  // 白内障手术免责（第六条第16项）
+      "高度近视（≥800度）/屈光不正": "excluded",  // 视力纠正术免责
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","原位癌/癌前病变","甲状腺结节","乳腺结节","肺结节/磨玻璃影",
+      "高血压（1级/2级/3级）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史","脑梗死/脑出血/脑卒中",
+      "糖尿病（1/2型）","帕金森病","癫痫","慢阻肺/肺气肿",
+      "慢性肾病/肾炎","肝炎（乙肝/丙肝）","乙肝病毒携带（大三阳/小三阳）","肝硬化",
+      "再生障碍性贫血/白血病","系统性红斑狼疮","类风湿性关节炎"
+    ],
+    underwritingRef: "申能万元护JSON 9条告知；第六条第16项：白内障手术+视力纠正术免责；第六条第17项：脊椎类疾病免责"
+  },
+  {
+    id: "M03",
+    name: "三星财全民星·中端医疗险",
+    shortName: "三星财全民星",
+    insurer: "三星财产保险(中国)有限公司",
+    category: "医疗险",
+    type: "中端医疗（多险种组合）",
+    minAge: 0, maxAge: 65,
+    ageUnit: "0-65years",
+    waitingPeriod: "主险1≤180天/主险2 30天",
+    strictnessScore: 6.0,
+    benefits: ["主险1重疾医疗","主险2特定疾病（120种分5类）","附加险ICU津贴","住院津贴"],
+    canCover: {
+      "轻度脂肪肝": "ok",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "颈椎病": "conditional",
+      "腰椎间盘突出/腰椎病": "conditional",
+      "2年内住院/手术史": "conditional",
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","高血压（1级/2级/3级）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史",
+      "肝硬化","脑梗死/脑出血/脑卒中","糖尿病（1/2型）","艾滋病或HIV阳性"
+    ],
+    underwritingRef: "三星财全民星JSON 5条健康告知；问题4仅问询'十大疾病'（与120种保障重疾范围存在偏差）"
+  },
+  {
+    id: "M04",
+    name: "太平洋保险蓝医保2024百万医疗险（保证续保20年）",
+    shortName: "太平洋蓝医保2024",
+    insurer: "太平洋健康保险股份有限公司",
+    category: "医疗险",
+    type: "长期百万医疗（保证续保20年）+特需附加",
+    minAge: 0, maxAge: 65,
+    ageUnit: "0-65years",
+    waitingPeriod: "主险90日/附加险30日",
+    strictnessScore: 6.5,
+    benefits: ["120种重疾医疗+55种特定疾病","重大疾病关爱金（保证续保期1次）","特需医疗附加"],
+    canCover: {
+      "轻度脂肪肝": "conditional",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "高尿酸/痛风": "conditional",
+      "慢性胃炎/胃溃疡": "conditional",
+      "2年内住院/手术史": "conditional",
+      "体检异常（结节/指标偏高）": "conditional",
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","原位癌/癌前病变","甲状腺结节","乳腺结节","肺结节/磨玻璃影","类癌",
+      "高血压（1级/2级/3级）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史","脑梗死/脑出血/脑卒中",
+      "糖尿病（1/2型）","帕金森病","癫痫","慢阻肺/肺气肿","慢性支气管炎",
+      "慢性肾病/肾炎","肝炎（乙肝/丙肝）","乙肝病毒携带（大三阳/小三阳）","肝硬化",
+      "再生障碍性贫血/白血病","系统性红斑狼疮","类风湿性关节炎","先天性疾病/遗传性疾病"
+    ],
+    underwritingRef: "蓝医保2024 JSON 15条告知；5-1问询类癌；5-10问及结核病+先天性和遗传性疾病（染色体异常未明）"
+  },
+  {
+    id: "M05",
+    name: "太平洋保险蓝医保（好医好药版）长期医疗险",
+    shortName: "太平洋蓝医保好医好药版",
+    insurer: "太平洋健康保险股份有限公司",
+    category: "医疗险",
+    type: "长期百万医疗（保证续保20年）+特需/门急诊/住院补偿",
+    minAge: 0, maxAge: 65,
+    ageUnit: "0-65years",
+    waitingPeriod: "主险90日/门急诊30日",
+    strictnessScore: 6.5,
+    benefits: ["120种重疾+55种特定疾病","特需/重疾特需/住院补偿附加","门急诊附加"],
+    canCover: {
+      "轻度脂肪肝": "conditional",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "2年内住院/手术史": "conditional",
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","原位癌/癌前病变","类癌","甲状腺结节","乳腺结节","肺结节/磨玻璃影",
+      "高血压（1级/2级/3级）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史","脑梗死/脑出血/脑卒中",
+      "糖尿病（1/2型）","帕金森病","癫痫","慢阻肺/肺气肿",
+      "慢性肾病/肾炎","肝炎（乙肝/丙肝）","乙肝病毒携带（大三阳/小三阳）","肝硬化",
+      "再生障碍性贫血/白血病","系统性红斑狼疮","类风湿性关节炎","先天性疾病/遗传性疾病","染色体异常"
+    ],
+    underwritingRef: "蓝医保好医好药版JSON 16条健康告知；Q2-3先天心脏病；Q2-8地中海贫血；高风险偏差：染色体异常免责但未明确问询"
+  },
+  {
+    id: "M06",
+    name: "平安e生保互联网2025医疗保险",
+    shortName: "平安e生保2025",
+    insurer: "平安健康保险股份有限公司",
+    category: "医疗险",
+    type: "百万医疗（住院6.0 T款）",
+    minAge: 0, maxAge: 65,
+    ageUnit: "0-65years",
+    waitingPeriod: "30天",
+    strictnessScore: 6.5,
+    benefits: ["120种特定疾病医疗（附表2）","意外伤害无等待期"],
+    canCover: {
+      "轻度脂肪肝": "conditional",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "高尿酸/痛风": "conditional",
+      "2年内住院/手术史": "conditional",
+      "体检异常（结节/指标偏高）": "conditional",
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","原位癌/癌前病变","交界性肿瘤","类癌","甲状腺结节","乳腺结节","肺结节/磨玻璃影",
+      "高血压（1级/2级/3级）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史","脑梗死/脑出血/脑卒中",
+      "糖尿病（1/2型）","帕金森病","癫痫","慢阻肺/肺气肿",
+      "慢性肾病/肾炎","肝炎（乙肝/丙肝）","乙肝病毒携带（大三阳/小三阳）","肝硬化",
+      "再生障碍性贫血/白血病","系统性红斑狼疮","类风湿性关节炎","先天性疾病/遗传性疾病"
+    ],
+    underwritingRef: "平安e生保2025 JSON 14条告知；偏差：健康告知问交界性肿瘤/类癌，条款附表2均定义为非恶性肿瘤重度不保"
+  },
+  {
+    id: "M07",
+    name: "中国平安互联网乐惠保（保证续保版）医疗保险",
+    shortName: "平安乐惠保保证续保版",
+    insurer: "平安健康保险股份有限公司",
+    category: "医疗险",
+    type: "保证续保版医疗保险",
+    minAge: 0, maxAge: 60,
+    ageUnit: "0-60years",
+    waitingPeriod: "30天",
+    strictnessScore: 6.5,
+    benefits: ["保证续保版","特定疾病附表3清单"],
+    canCover: {
+      "轻度脂肪肝": "conditional",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "2年内住院/手术史": "conditional",
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","原位癌/癌前病变","良性肿瘤","甲状腺结节（不包括囊肿）","乳腺结节（不包括囊肿）","肺结节/磨玻璃影/磨玻璃影",
+      "高血压（1级/2级/3级）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史","脑梗死/脑出血/脑卒中",
+      "糖尿病（1/2型）","帕金森病","癫痫","慢阻肺/肺气肿","慢性支气管炎",
+      "慢性肾病/肾炎","肝炎（乙肝/丙肝）","乙肝病毒携带（大三阳/小三阳）","肝硬化","克罗恩病","溃疡性结肠炎",
+      "再生障碍性贫血/白血病","系统性红斑狼疮","类风湿性关节炎","先天性疾病/遗传性疾病"
+    ],
+    underwritingRef: "平安乐惠保JSON 16条告知；3.1问良性肿瘤；3.12结节注明不包括囊肿；附表2特定除外包含腺瘤样息肉"
+  },
+  {
+    id: "M08",
+    name: "复星联合乐健2025中端医疗保险（互联网）",
+    shortName: "复星联合乐健2025",
+    insurer: "复星联合健康保险股份有限公司",
+    category: "医疗险",
+    type: "中端医疗保险（9档计划）",
+    minAge: 0, maxAge: 65,
+    ageUnit: "0-65years",
+    waitingPeriod: "30天",
+    strictnessScore: 7.5,
+    benefits: ["120种重疾医疗（附表一）","一般住院/重疾住院/津贴/特药/康复","可选门急诊/海外医疗","9档保额计划"],
+    canCover: {
+      "轻度脂肪肝": "conditional",
+      "颈椎病": "conditional",
+      "腰椎间盘突出/腰椎病": "conditional",
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","原位癌","甲状腺结节","乳腺结节","肺结节/磨玻璃影",
+      "高血压（1级/2级/3级）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史","脑梗死/脑出血/脑卒中","高血脂（高胆固醇/高甘油三酯）",
+      "糖尿病（1/2型）","妊娠期糖尿病","甲状腺功能异常（甲亢/甲减）","甲状腺炎","多囊卵巢综合征","肥胖（BMI≥28）",
+      "帕金森病","癫痫","多发性硬化/重症肌无力","阿尔茨海默病/痴呆","哮喘","慢性支气管炎","慢阻肺/肺气肿",
+      "慢性肾病/肾炎","肾结石/肾囊肿","慢性胃炎/胃溃疡","肠炎/结肠炎","溃疡性结肠炎","克罗恩病",
+      "肝炎（乙肝/丙肝）","乙肝病毒携带（大三阳/小三阳）","脂肪肝（中/重度）","肝硬化","胆囊结石/胆囊炎","胰腺炎",
+      "贫血（缺铁性/地贫）","再生障碍性贫血/白血病","血小板减少/紫癜","类风湿性关节炎","系统性红斑狼疮","强直性脊柱炎",
+      "抑郁症/焦虑症","精神分裂症/双相情感障碍",
+      "关节炎/风湿性关节炎","股骨头坏死","肌肉萎缩",
+      "先天性疾病/遗传性疾病","染色体异常","职业病",
+      "2年内住院/手术史","长期服药（≥30天）","近5年住院/手术史","近6个月体重异常±5kg",
+      "吸烟史（≥15支/日）","酗酒史/酒精依赖","家族病史（癌症/糖尿病/遗传病）"
+    ],
+    underwritingRef: "乐健2025 JSON 32条健康告知（最严格）；问题1体重波动；问题2吸烟≥20支/酒精30g；问题3近5年住院；问题4 2年检查异常；问题5家族史+遗传先天；6.1-6.13共13大系统逐条问询"
+  },
+  {
+    id: "M09",
+    name: "MSH-中国大地精选个人医疗保险",
+    shortName: "MSH大地精选全球医疗",
+    insurer: "中国大地财产保险股份有限公司",
+    category: "医疗险",
+    type: "个人全球医疗保险（高端）",
+    minAge: 18, maxAge: 64,
+    ageUnit: "18-64years（续保可达99岁）",
+    waitingPeriod: "30天（续保免等待期）",
+    strictnessScore: 8.0,
+    benefits: ["住院/特定门诊/援助医疗","可选一般门诊/预防性检查/优享","先天性疾病限额6万","非认定既往症特定疾病限额","全球/国际/大陆港澳台三保障区"],
+    canCover: {
+      "先天性疾病/遗传性疾病": "limited",  // 限额6万，非完全免责
+      "颈椎病": "conditional",
+      "腰椎间盘突出/腰椎病": "conditional",
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","甲状腺结节","乳腺结节","肺结节/磨玻璃影",
+      "高血压（1级/2级/3级）","高血脂（高胆固醇/高甘油三酯）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史","脑梗死/脑出血/脑卒中","动脉瘤",
+      "糖尿病（1/2型）","甲状腺功能异常（甲亢/甲减）","多囊卵巢综合征","肥胖（BMI≥28）",
+      "帕金森病","癫痫","多发性硬化/重症肌无力","阿尔茨海默病/痴呆",
+      "哮喘","慢性支气管炎","慢阻肺/肺气肿","结核","胸膜炎",
+      "慢性肾病/肾炎","肾结石/肾囊肿",
+      "慢性胃炎/胃溃疡","肠炎/结肠炎","肝炎（乙肝/丙肝）","乙肝病毒携带（大三阳/小三阳）","肝硬化","胆囊疾病","胰腺疾病",
+      "贫血（缺铁性/地贫）","再生障碍性贫血/白血病","血小板减少/紫癜",
+      "关节炎/风湿性关节炎","痛风","强直性脊柱炎","颈椎病（既往症免责）","腰椎病（既往症免责）","股骨头坏死","肌肉萎缩",
+      "前列腺炎/前列腺增生","乳腺痛/乳腺炎/月经不调/子宫内膜异位/卵巢囊肿/不孕不育",
+      "癌症/瘤/肿块/结节/息肉/囊肿/淋巴结肿大/增生",
+      "HIV病毒感染/艾滋病/免疫系统疾病",
+      "酗酒史/酒精依赖","精神分裂症/双相情感障碍","抑郁症/焦虑症",
+      "白内障/青光眼/眼疾/听力损失/耳鼻喉疾患",
+      "先天性疾病和症状（限额6万，既往症免责）","遗传性疾病","基因缺陷","家族病史",
+      "妊娠相关治疗（免责第十七条第十一项）",
+      "近5年体重波动12kg","每天吸烟≥15支",
+      "住院/手术史/4万以上医疗史/病假30天/入院安排"
+    ],
+    underwritingRef: "MSH大地精选JSON 22条告知（最严格）；6A-6O 15大系统逐条问询+6P-a/b/c 吸烟体重其他；先天性疾病6万限额而非免责；生育相关治疗免责第十七条十一"
+  },
+  {
+    id: "M10",
+    name: "众安好孕保plus孕妈及新生儿医疗险",
+    shortName: "众安好孕保plus",
+    insurer: "众安在线财产保险股份有限公司",
+    category: "医疗险",
+    type: "孕产医疗保险（专属场景）",
+    minAge: 20, maxAge: 45,
+    ageUnit: "20-45years孕产女性",
+    waitingPeriod: "约定",
+    strictnessScore: 5.5,
+    benefits: ["妊娠并发症30种","新生儿先天性疾病30种","新生儿罕见病13种","妊娠终止/难产/早产育婴箱","特定医疗项目天数限"],
+    canCover: {
+      "妊娠并发症/孕中晚期": "ok",  // 孕产场景核心目标客群
+      "轻度脂肪肝": "conditional",
+      "高血脂（高胆固醇/高甘油三酯）": "conditional",
+      "糖尿病（1/2型）": "conditional",
+      "甲状腺功能异常（甲亢/甲减）": "conditional",
+      "多囊卵巢综合征": "conditional",
+      "贫血（缺铁性/地贫）": "conditional",
+    },
+    cannotCover: [
+      "恶性肿瘤/癌症史","脑肿瘤或占位",
+      "高血压（1级/2级/3级）","冠心病/心肌缺血/心绞痛","心肌梗死/冠脉支架史","脑梗死/脑出血/脑卒中",
+      "肝炎（乙肝/丙肝）","乙肝病毒携带（大三阳/小三阳）","肝硬化",
+      "系统性红斑狼疮","再生障碍性贫血/白血病","慢性肾病/肾炎",
+      "先天性疾病/遗传性疾病及其并发症",
+      "梅毒","艾滋或HIV阳性","精神分裂症/双相情感障碍",
+      "器官移植史","2年内住院/手术史"
+    ],
+    underwritingRef: "众安好孕保JSON 4条告知：Q1疾病含多囊卵巢综合征/梅毒/脑肿瘤/遗传等；第十条免责3遗传病并发症、22性病期间；孕产医疗保障专属产品"
+  },
+];
+
+// ========== 4. 全局状态 ==========
+const state = {
+  insType: "all",
+  selectedHealth: new Set(),
+  lastResults: null,
+  sortMode: "strictness", // strictness | age | coverage
+};
+
+// ========== 5. UI渲染：健康异常芯片 ==========
+function renderHealthChips(filter = "") {
+  const container = document.getElementById("healthChips");
+  const f = filter.trim();
+  let lastCat = "";
+  let html = "";
+  for (const opt of HEALTH_OPTIONS) {
+    if (f && !opt.name.includes(f)) continue;
+    if (opt.cat !== lastCat) {
+      html += `<div class="health-category-title">▸ ${opt.cat}</div>`;
+      lastCat = opt.cat;
+    }
+    const selected = state.selectedHealth.has(opt.name) ? "selected" : "";
+    html += `<div class="health-chip ${selected}" data-name="${opt.name}">${opt.name}</div>`;
+  }
+  container.innerHTML = html;
+  container.querySelectorAll(".health-chip").forEach(chip => {
+    chip.onclick = () => {
+      const n = chip.dataset.name;
+      if (state.selectedHealth.has(n)) state.selectedHealth.delete(n);
+      else state.selectedHealth.add(n);
+      chip.classList.toggle("selected");
+      updateSelectedSummary();
+    };
+  });
+}
+function updateSelectedSummary() {
+  document.getElementById("selectedCount").textContent = state.selectedHealth.size;
+}
+
+// ========== 6. 核保推理算法 ==========
+/**
+ * 根据用户年龄、健康异常，对单个产品进行核保推理
+ * 返回：{ ok, conclusion, reasons[], matchDetails[], rejectedReason? }
+ */
+function underwriteOne(product, userAge, userAudience, selectedHealth) {
+  const reasons = [];
+  const matchDetails = [];
+  let agePass = true, ageReason = "";
+
+  // --- 步骤1：年龄匹配 ---
+  // 解析产品minAge/maxAge单位（days/years）
+  const ageUnit = product.ageUnit || "";
+  let actualMinAge = 0, actualMaxAge = 100;
+  if (ageUnit.includes("days")) {
+    // 支持28天以上，按0岁处理
+    actualMinAge = 0;
+    const maxMatch = ageUnit.match(/(\d+)\s*year/);
+    actualMaxAge = maxMatch ? parseInt(maxMatch[1]) : 65;
+  } else {
+    actualMinAge = product.minAge || 0;
+    actualMaxAge = product.maxAge || 100;
+  }
+
+  // 特殊：孕产专属产品仅20-45岁孕期女性
+  if (product.id === "M10") {
+    actualMinAge = 20; actualMaxAge = 45;
+  }
+
+  if (userAge < actualMinAge || userAge > actualMaxAge) {
+    agePass = false;
+    ageReason = `年龄 ${userAge} 岁不在承保范围（${actualMinAge}-${actualMaxAge}周岁）`;
+  }
+
+  // 人群匹配（少儿/成人专属）
+  let audiencePass = true, audienceReason = "";
+  if (product.target === "少儿" && userAge > 17) {
+    audiencePass = false;
+    audienceReason = `产品为少儿专属，成人（${userAge}岁）不符合`;
+  }
+  if (product.target === "全年龄段" && userAudience === "pregnant" && product.id !== "M10") {
+    // 孕期用户对普通医疗险/重疾险需要特别判断（一般孕28周-产后4周延期）
+    if (userAge >= 18) {
+      audiencePass = true; // 仍可继续核保，在健康异常里另行处理
+      matchDetails.push({ type: "warn", text: `孕期人群（Q6女性特问适用），若孕周>28周或含并发症多数产品延期处理` });
+    }
+  }
+  if (product.id === "M10" && userAudience !== "pregnant" && userAge >= 18) {
+    audienceReason = "孕产专属医疗险，建议仅孕期/备孕人群选择（非孕期仍可匹配其他产品）";
+    // 仍按承保处理（只是警告）
+  }
+
+  // --- 步骤2：健康异常核保 ---
+  const healthResults = []; // {name, status, detail}
+  for (const issue of selectedHealth) {
+    // 直接拒保清单
+    if (product.cannotCover && product.cannotCover.includes(issue)) {
+      healthResults.push({ name: issue, status: "reject", detail: `触发健康告知，条款免责或核保规则拒保` });
+      continue;
+    }
+    // 可承保/条件承保/除外
+    if (product.canCover && product.canCover[issue]) {
+      const s = product.canCover[issue];
+      let txt = "";
+      switch (s) {
+        case "ok": txt = `可标准体承保，属例外清单或轻微病症范畴`; break;
+        case "conditional": txt = `需条件承保（可能加费、除外或人工核保后通过）`; break;
+        case "excluded": txt = `该疾病及其相关治疗属于责任除外（条款明确免责），但可投保其他责任`; break;
+        case "limited": txt = `有限额承保（如先天性疾病6万元限额），非完全免责`; break;
+      }
+      healthResults.push({ name: issue, status: s, detail: txt });
+    } else {
+      // 未在两个清单中：按标准流程-不直接拒保，走"告知后核保"
+      healthResults.push({ name: issue, status: "conditional", detail: `健康告知可能涉及，建议智能核保或人工核保后决定，未在条款明确免责范围` });
+    }
+  }
+
+  // --- 步骤3：最终结论 ---
+  // 有任何拒保项则整体不推荐（除了excluded/limited）
+  const rejectCount = healthResults.filter(h => h.status === "reject").length;
+  const conditionalCount = healthResults.filter(h => h.status === "conditional").length;
+  const excludedCount = healthResults.filter(h => h.status === "excluded").length;
+  const limitedCount = healthResults.filter(h => h.status === "limited").length;
+
+  let pass = true;
+  let conclusion = "✅ 可标准体承保";
+  let conclusionLevel = "ok";
+
+  if (!agePass || !audiencePass) {
+    pass = false;
+    conclusion = !agePass ? `❌ 年龄不符合：${ageReason}` : `❌ ${audienceReason}`;
+    conclusionLevel = "fail";
+  } else if (rejectCount > 0) {
+    pass = false;
+    const rejectNames = healthResults.filter(h => h.status === "reject").map(h => h.name).join("、");
+    conclusion = `❌ 拒保：涉及 ${rejectCount} 项健康告知直接触发达拒保（${rejectNames}）`;
+    conclusionLevel = "fail";
+  } else if (conditionalCount > 0 || excludedCount > 0 || limitedCount > 0) {
+    conclusionLevel = excludedCount > 0 ? "excluded" : (limitedCount > 0 ? "limited" : "conditional");
+    const parts = [];
+    if (conditionalCount > 0) parts.push(`${conditionalCount}项需条件/人工核保`);
+    if (excludedCount > 0) parts.push(`${excludedCount}项责任除外`);
+    if (limitedCount > 0) parts.push(`${limitedCount}项限额承保`);
+    if (selectedHealth.size === 0) {
+      conclusion = "✅ 健康体标准体承保";
+      conclusionLevel = "ok";
+    } else {
+      conclusion = `⚠️ 有条件承保：${parts.join("，")}`;
+    }
+  } else if (selectedHealth.size === 0) {
+    conclusion = "✅ 健康体标准体承保，无需健康告知告知问题";
+    conclusionLevel = "ok";
+  }
+
+  // --- 步骤4：生成推荐理由 ---
+  if (pass) {
+    reasons.push(`年龄 ${userAge} 岁在 <span class="hl">[${actualMinAge}-${actualMaxAge}周岁]</span> 承保范围内`);
+    if (product.target === "少儿") reasons.push(`产品为<span class="good">少儿专属</span>设计（${product.term}），疾病数量覆盖全面`);
+    if (product.type && product.type.includes("保证续保20年")) reasons.push(`<span class="good">保证续保20年</span>长期医疗险，稳定性优秀`);
+    if (product.type && product.type.includes("高端")) reasons.push(`高端医疗产品，含<span class="good">全球/国际/港澳台</span>保障区域`);
+    if (product.noduleFriendly) reasons.push(`<span class="good">结节友好</span>设计，含肺/乳腺/甲状腺结节专属关爱金`);
+    if (product.subCategory === "宽松型") reasons.push(`核保<span class="good">宽松型（${product.strictnessScore}/10）</span>，例外清单范围广`);
+    if (selectedHealth.size === 0) {
+      reasons.push(`健康体投保：无健康告知触发项，可<span class="good">标准体承保</span>`);
+    } else {
+      // 列出每个异常的处理
+      for (const h of healthResults) {
+        const cls = h.status === "ok" ? "good" : (h.status === "conditional" ? "warn" : "hl");
+        const statusLabel = h.status === "ok" ? "可标体" :
+                           h.status === "conditional" ? "条件核保" :
+                           h.status === "excluded" ? "责任除外" :
+                           h.status === "limited" ? "限额承保" : "拒保";
+        reasons.push(`「${h.name}」：<span class="${cls}">${statusLabel}</span>（${h.detail}）`);
+      }
+    }
+    if (product.features && product.features.length) {
+      reasons.push(`核心亮点：${product.features.slice(0,3).map(f=>`<span class="hl">${f}</span>`).join("、")}`);
+    }
+    if (product.benefits && product.benefits.length) {
+      reasons.push(`核心保障：${product.benefits.slice(0,3).map(b=>`<span class="hl">${b}</span>`).join("、")}`);
+    }
+  }
+
+  return {
+    pass,
+    conclusion,
+    conclusionLevel,
+    reasons,
+    agePass, ageReason,
+    audiencePass, audienceReason,
+    healthResults,
+    matchDetails,
+    product,
+    rejectCount, conditionalCount, excludedCount, limitedCount
+  };
+}
+
+// ========== 7. 主推荐流程 ==========
+async function runMatching() {
+  const btn = document.getElementById("matchBtn");
+  btn.classList.add("loading");
+  btn.disabled = true;
+
+  // 模拟AI推理延迟
+  await new Promise(r => setTimeout(r, 700));
+
+  const userAge = parseInt(document.getElementById("ageInput").value) || 30;
+  const userAudience = document.getElementById("audienceSelect").value;
+  const selectedHealth = Array.from(state.selectedHealth);
+
+  // 选择产品池
+  let pool = [];
+  if (state.insType === "all") pool = [...CRITICAL_PRODUCTS, ...MEDICAL_PRODUCTS];
+  else if (state.insType === "critical") pool = [...CRITICAL_PRODUCTS];
+  else pool = [...MEDICAL_PRODUCTS];
+
+  // 逐个产品核保
+  const allResults = pool.map(p => underwriteOne(p, userAge, userAudience, selectedHealth));
+  const recommended = allResults.filter(r => r.pass);
+  const rejected = allResults.filter(r => !r.pass);
+
+  // 排序：核保宽松度优先（strictnessScore越小越宽松）
+  // 健康体：宽松度+保障范围综合；有异常：条件项数少优先 + 宽松度
+  recommended.sort((a, b) => {
+    if (state.sortMode === "strictness") {
+      // 结论层级：ok > limited > conditional > excluded
+      const levelOrder = { ok:0, limited:1, conditional:2, excluded:3 };
+      const la = levelOrder[a.conclusionLevel] || 2;
+      const lb = levelOrder[b.conclusionLevel] || 2;
+      if (la !== lb) return la - lb;
+      // 条件数少优先
+      const ca = a.conditionalCount + a.excludedCount*2;
+      const cb = b.conditionalCount + b.excludedCount*2;
+      if (ca !== cb) return ca - cb;
+      // 严格分低优先
+      return a.product.strictnessScore - b.product.strictnessScore;
+    } else if (state.sortMode === "coverage") {
+      const da = (a.product.diseases?.critical || 0) + (a.product.benefits?.length || 0) * 10;
+      const db = (b.product.diseases?.critical || 0) + (b.product.benefits?.length || 0) * 10;
+      return db - da;
+    } else { // age
+      // 离用户年龄中段越近越好
+      return 0; // 已在年龄步骤过滤
+    }
+  });
+
+  state.lastResults = { recommended, rejected, userAge, userAudience, selectedHealth };
+
+  renderResults(recommended, rejected, userAge, userAudience, selectedHealth);
+
+  btn.classList.remove("loading");
+  btn.disabled = false;
+}
+
+// ========== 8. 渲染结果 ==========
+function renderResults(recommended, rejected, userAge, userAudience, selectedHealth) {
+  const area = document.getElementById("resultsArea");
+
+  // 统计条
+  const criticalCount = recommended.filter(r => r.product.category === "重疾险").length;
+  const medicalCount = recommended.filter(r => r.product.category === "医疗险").length;
+  const condCount = recommended.filter(r => r.conclusionLevel !== "ok").length;
+
+  let html = `
+    <div class="stats-bar">
+      <div class="stat-item">
+        <div class="stat-num">${recommended.length}</div>
+        <div class="stat-label">可投保产品总数</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">${criticalCount}</div>
+        <div class="stat-label">符合条件重疾险</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">${medicalCount}</div>
+        <div class="stat-label">符合条件医疗险</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">${condCount}</div>
+        <div class="stat-label">条件承保/除外项</div>
+      </div>
+    </div>
+
+    <div class="sort-bar">
+      <span class="sort-label">排序方式：</span>
+      <button class="sort-btn ${state.sortMode==='strictness'?'active':''}" onclick="setSort('strictness')">核保宽松度优先</button>
+      <button class="sort-btn ${state.sortMode==='coverage'?'active':''}" onclick="setSort('coverage')">保障全面性优先</button>
+      <button class="sort-btn" onclick="runMatching()">重新匹配</button>
+    </div>
+
+    <div class="product-list" id="productList"></div>
+  `;
+
+  area.innerHTML = html;
+  const list = document.getElementById("productList");
+
+  if (recommended.length === 0) {
+    list.innerHTML = `
+      <div class="empty-state">
+        <div class="empty-icon">😢</div>
+        <div class="empty-title">暂无符合条件的可投保产品</div>
+        <div class="empty-desc">
+          当前年龄 ${userAge} 岁 + ${selectedHealth.length} 项健康异常，系统未在产品库中检索到可直接推荐产品。
+          <br>建议调整健康异常选择、降低年龄或联系保险公司进行人工核保。
+        </div>
+      </div>
+    `;
+  } else {
+    list.innerHTML = recommended.map((r, idx) => renderProductCard(r, idx)).join("");
+  }
+
+  // 拒保产品折叠区
+  if (rejected.length > 0) {
+    const rejSection = document.createElement("div");
+    rejSection.className = "rejected-section";
+    rejSection.innerHTML = `
+      <button class="rejected-toggle" onclick="this.nextElementSibling.classList.toggle('open'); this.querySelector('.arrow').textContent = this.nextElementSibling.classList.contains('open') ? '▲' : '▼';">
+        <span>⛔ 未通过核保产品（${rejected.length}款） — 点击展开详情</span>
+        <span class="arrow">▼</span>
+      </button>
+      <div class="rejected-body">
+        ${rejected.map(r => `
+          <div class="rejected-item">
+            <div>
+              <div class="rejected-name">${r.product.insurer} · ${r.product.shortName}</div>
+              <div style="font-size:11.5px;color:#5c88b0;margin-top:2px;">
+                ${r.product.category === "医疗险" ? r.product.type : `重疾险 · ${r.product.subCategory} · ${r.product.target}`}
+              </div>
+            </div>
+            <div class="rejected-reason">${r.conclusion.replace("❌ ","")}</div>
+          </div>
+        `).join("")}
+      </div>
+    `;
+    area.appendChild(rejSection);
+  }
+
+  // 绑定"查看推理依据"
+  document.querySelectorAll("[data-reasoning]").forEach(el => {
+    el.onclick = () => openReasoning(parseInt(el.dataset.reasoning));
+  });
+}
+
+function setSort(mode) {
+  state.sortMode = mode;
+  if (state.lastResults) {
+    runMatching();
+  }
+}
+
+// 渲染单个产品卡片
+function renderProductCard(r, idx) {
+  const p = r.product;
+  const isCritical = p.category === "重疾险";
+  const strictBadge = p.strictnessScore <= 5 ? "宽松" : (p.strictnessScore <= 6.5 ? "中等" : "严格");
+  const strictBadgeClass = p.strictnessScore <= 5 ? "badge-strictness" : (p.strictnessScore <= 6.5 ? "badge-strictness-medium" : "badge-strictness-strict");
+
+  const cls = r.conclusionLevel === "ok" ? "" : (r.conclusionLevel === "excluded" ? "excluded" : "conditional");
+
+  const metaItems = [
+    `${p.waitingPeriod}等待期`,
+    isCritical ? `${p.diseases.critical}重疾/${p.diseases.moderate}中症/${p.diseases.mild}轻症` : p.benefits?.[0] || "",
+    isCritical ? p.term : p.type.split("（")[0],
+    `核保严格度 ${p.strictnessScore}/10`
+  ].filter(Boolean);
+
+  return `
+    <div class="product-card">
+      <div class="product-head">
+        <div style="flex:1;min-width:0;">
+          <div class="product-name">${idx+1}. ${p.shortName}</div>
+          <div class="product-insurer">🏢 ${p.insurer}</div>
+        </div>
+        <div class="product-badges">
+          <span class="badge ${isCritical ? "badge-type-critical" : "badge-type-medical"}">
+            ${isCritical ? "重疾险" : "医疗险"}
+          </span>
+          <span class="badge ${strictBadgeClass}">核保${strictBadge} · ${p.strictnessScore}</span>
+          ${!isCritical && p.type.includes("保证续保20年") ? '<span class="badge badge-strictness">保证续保20年</span>' : ""}
+          ${p.noduleFriendly ? '<span class="badge badge-type-medical">结节友好</span>' : ""}
+        </div>
+      </div>
+
+      <div class="conclusion-row ${cls}">
+        <span class="conclusion-icon">${r.conclusionLevel==="ok" ? "✅" : "⚠️"}</span>
+        <span class="conclusion-label">核保结论：</span>
+        <span class="conclusion-text">${r.conclusion.replace(/^[✅⚠️❌]\s*/, "")}</span>
+      </div>
+
+      <div class="reason-text">
+        ${r.reasons.slice(0, 5).map(rs => `<div style="margin-bottom:4px;">• ${rs}</div>`).join("")}
+      </div>
+
+      <div class="product-meta">
+        ${metaItems.map(m => `<div class="meta-item"><span class="dot"></span>${m}</div>`).join("")}
+      </div>
+
+      <div class="actions-row">
+        <button class="action-btn" data-reasoning="${idx}">🧠 查看推理依据</button>
+      </div>
+    </div>
+  `;
+}
+
+// ========== 9. 推理依据模态 ==========
+function openReasoning(idx) {
+  if (!state.lastResults) return;
+  const r = state.lastResults.recommended[idx];
+  if (!r) return;
+  const p = r.product;
+  document.getElementById("modalProductName").textContent = `${p.shortName} · 核保推理全链路`;
+
+  const userInfo = `年龄 ${state.lastResults.userAge} 周岁，${audienceLabel(state.lastResults.userAudience)}，健康异常 ${state.lastResults.selectedHealth.length ? state.lastResults.selectedHealth.join("、") : "无（健康体）"}`;
+
+  // 步骤1：用户输入
+  let chain = `
+    <div class="reasoning-step step-input">
+      <div class="step-head">
+        <span class="step-badge">STEP 1 输入</span>
+        <span class="step-title">用户画像与输入信息</span>
+      </div>
+      <div class="step-content">
+        ${userInfo}
+      </div>
+    </div>
+    <div class="chain-arrow">▼</div>
+    <div class="reasoning-step step-match">
+      <div class="step-head">
+        <span class="step-badge">STEP 2 过滤</span>
+        <span class="step-title">年龄与目标客群匹配</span>
+      </div>
+      <div class="step-content">
+        产品<b>${p.shortName}</b>承保规则：${p.ageUnit}；
+        实际解析承保年龄范围：<b>${ageRange(p)}</b>；
+        目标客群：<b>${p.target}</b>。
+        <br>${r.agePass ? `✅ 用户年龄 ${state.lastResults.userAge} 周岁通过` : `❌ 未通过：${r.ageReason}`}
+        ${r.audienceReason ? `<br>ℹ️ ${r.audienceReason}` : ""}
+        <div style="margin-top:8px;color:#7b9ec5;font-size:12px;">
+          依据来源：${p.category==="医疗险" ? p.id+".json 任务1.投保规则.投保年龄" : "保险"+p.id.substring(1)+".md 第(一)节投保年龄"}
+        </div>
+      </div>
+    </div>
+  `;
+
+  // 步骤3：逐条健康告知匹配
+  if (state.lastResults.selectedHealth.length > 0) {
+    chain += `
+      <div class="chain-arrow">▼</div>
+      <div class="reasoning-step step-match">
+        <div class="step-head">
+          <span class="step-badge">STEP 3 映射</span>
+          <span class="step-title">健康异常 → 健康告知 → 条款免责 本体映射</span>
+        </div>
+        <div class="step-content">
+          ${r.healthResults.map(h => `
+            <div style="margin-bottom:8px;padding:8px 10px;background:rgba(10,22,44,0.6);border-radius:6px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                <b style="color:#c6e0ff;">「${h.name}」</b>
+                <span style="font-size:11.5px;padding:2px 8px;border-radius:10px;${
+                  h.status==="ok" ? "background:rgba(74,222,128,0.15);color:#7ed693;" :
+                  h.status==="conditional" ? "background:rgba(255,201,82,0.15);color:#ffc952;" :
+                  h.status==="excluded" ? "background:rgba(255,107,157,0.15);color:#ff8fb3;" :
+                  h.status==="limited" ? "background:rgba(0,180,216,0.15);color:#4fc3f7;" :
+                  "background:rgba(255,82,82,0.15);color:#ff7a7a;"
+                }">
+                  ${h.status==="ok"?"✅ 标体承保":
+                    h.status==="conditional"?"⚠️ 条件/人工核保":
+                    h.status==="excluded"?"🚫 责任除外":
+                    h.status==="limited"?"📋 限额承保":"❌ 拒保"}
+                </span>
+              </div>
+              <div style="margin-top:4px;font-size:12.5px;color:#a9c4de;">${h.detail}</div>
+            </div>
+          `).join("")}
+        </div>
+      </div>
+    `;
+  }
+
+  // 步骤4：例外清单/宽松度/特色
+  const excList = p.exceptions || [];
+  if (excList.length || p.noduleFriendly || p.subCategory === "宽松型") {
+    chain += `
+      <div class="chain-arrow">▼</div>
+      <div class="reasoning-step step-exception">
+        <div class="step-head">
+          <span class="step-badge">STEP 4 例外</span>
+          <span class="step-title">产品例外清单 / 宽松规则 / 特色设计</span>
+        </div>
+        <div class="step-content">
+          ${p.subCategory === "宽松型" ? `• 产品定位为<b>宽松型</b>（核保严格度评分 ${p.strictnessScore}/10，分数越低越宽松），对常见轻症和检查异常容忍度高<br>` : ""}
+          ${p.noduleFriendly ? `• 结节友好设计：含<b>肺结节切除手术/乳腺结节/甲状腺结节</b>专属关爱保险金，对结节人群提供差异化保障<br>` : ""}
+          ${excList.length ? `• 健康告知例外清单：${excList.map(e=>`<span class="hl" style="font-size:12px;">${e}</span>`).join("、")}<br>` : ""}
+          • 核保严格度综合评分：<b>${p.strictnessScore}/10</b>（严格型≥7，标准型5.5~6.9，宽松型≤5.4）
+        </div>
+      </div>
+    `;
+  }
+
+  // 步骤5：结论
+  chain += `
+    <div class="chain-arrow">▼</div>
+    <div class="reasoning-step step-conclusion">
+      <div class="step-head">
+        <span class="step-badge">STEP 5 结论</span>
+        <span class="step-title">OntoMatch 推荐结论</span>
+      </div>
+      <div class="step-content">
+        <div style="font-size:15px;font-weight:700;color:#c7ebd6;margin-bottom:8px;">${r.conclusion}</div>
+        <div style="font-size:12.5px;color:#8eb3d8;">
+          核保依据来源：<span class="code-ref">${p.underwritingRef}</span><br>
+          ${p.category === "重疾险" ? `基础解析文件：<span class="code-ref">保险${p.id.substring(1)}.md（含条款映射M01-M10）</span>` : `解析数据文件：<span class="code-ref">${p.id}.json 任务1+任务2</span>`}
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("reasoningBody").innerHTML = `<div class="reasoning-chain">${chain}</div>`;
+  document.getElementById("reasoningModal").classList.add("open");
+}
+
+function closeReasoning() {
+  document.getElementById("reasoningModal").classList.remove("open");
+}
+
+function audienceLabel(a) {
+  return { adult:"成人(18+)", child:"未成年人(0-17岁)", senior:"中老年人(50+)", pregnant:"孕期/产后女性" }[a] || a;
+}
+function ageRange(p) {
+  if (p.ageUnit.includes("days")) return `出生满28天 ~ ${p.maxAge}周岁`;
+  return `${p.minAge} ~ ${p.maxAge}周岁`;
+}
+
+// ========== 10. 初始化 ==========
+document.addEventListener("DOMContentLoaded", () => {
+  renderHealthChips();
+
+  // 险种类型切换
+  document.querySelectorAll(".type-tab").forEach(tab => {
+    tab.onclick = () => {
+      document.querySelectorAll(".type-tab").forEach(t => t.classList.remove("active"));
+      tab.classList.add("active");
+      state.insType = tab.dataset.type;
+    };
+  });
+
+  // 健康异常搜索
+  document.getElementById("healthSearch").addEventListener("input", (e) => {
+    renderHealthChips(e.target.value);
+  });
+
+  // 年龄联动audience
+  document.getElementById("ageInput").addEventListener("change", (e) => {
+    const v = parseInt(e.target.value) || 0;
+    const sel = document.getElementById("audienceSelect");
+    if (v < 18 && sel.value === "adult") sel.value = "child";
+    if (v >= 18 && v < 50 && sel.value === "child") sel.value = "adult";
+    if (v >= 50 && sel.value === "adult") sel.value = "senior";
+  });
+
+  // 匹配按钮
+  document.getElementById("matchBtn").onclick = runMatching;
+
+  // 关闭模态
+  document.getElementById("closeModal").onclick = closeReasoning;
+  document.getElementById("reasoningModal").onclick = (e) => {
+    if (e.target.id === "reasoningModal") closeReasoning();
+  };
+  document.addEventListener("keydown", e => { if (e.key === "Escape") closeReasoning(); });
+});
+
+</script>
+
+</body>
+</html>

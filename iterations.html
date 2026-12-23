@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <script>try{if(localStorage.getItem('readingMode')==='1'||new URLSearchParams(location.search).get('rm')==='1')document.documentElement.classList.add('reading-mode')}catch(e){}</script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>迭代记录 · 我的个人作品集</title>
+  <meta name="author" content="肖芯柠" />
+  <meta name="keywords" content="肖芯柠,个人作品集,数字经济,数智编程,项目成果,学习历程" />
+  <meta name="description" content="按项目分组记录每个作品的迭代过程：遇到的问题、解决思路与改进结果。" />
+  <meta property="og:site_name" content="肖芯柠的个人作品集" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="迭代记录 · 我的个人作品集" />
+  <meta property="og:description" content="按项目分组记录每个作品的迭代过程：遇到的问题、解决思路与改进结果。" />
+  <meta property="og:url" content="https://shawxn.github.io/portfolio/iterations.html" />
+  <link rel="stylesheet" href="assets/css/style.css?v=15" />
+  <link rel="stylesheet" href="assets/css/admin.css?v=4" />
+</head>
+<body>
+
+<div class="read-progress" id="read-progress"></div>
+
+<header class="site-header">
+  <div class="container">
+    <a class="brand" href="index.html">我的作品集 <small>数智编程 · 2026</small></a>
+    <ul class="nav-list">
+      <li><a href="index.html">首页</a></li>
+      <li><a href="assignments.html">阶段作业</a></li>
+      <li><a href="projects.html">项目成果</a></li>
+      <li><a href="process.html">过程证据</a></li>
+      <li><a href="iterations.html">迭代记录</a></li>
+      <li><a href="showcase.html">标志性成果</a></li>
+      <li><a href="review.html">学习复盘</a></li>
+    </ul>
+    <div class="head-tools">
+      <button id="rm-toggle" class="rm-toggle" type="button" aria-pressed="false" title="高对比度阅读模式：简化背景纹理、加深文字颜色"><span class="rm-full">阅读模式</span><span class="rm-short">阅读</span></button>
+      <button class="nav-toggle" aria-label="打开菜单"><span></span><span></span><span></span></button>
+    </div>
+  </div>
+</header>
+
+<section class="page-head">
+  <div class="container">
+    <span class="page-index" aria-hidden="true">04</span>
+    <span class="kicker">ITERATIONS</span>
+    <h1>迭代记录</h1>
+    <p>每个项目都有一块自己的迭代史，只回答四件事：<b>改了什么、为什么改、效果如何、下一步是什么</b>。小步快跑，改完就上线验证。</p>
+  </div>
+</section>
+
+<main>
+  <section class="section">
+    <div class="container">
+      <div class="note">
+        点击右下角「编辑」按钮进入编辑模式后，可以新增迭代记录并上传改版前后的对比截图。
+      </div>
+      <div class="timeline" id="iteration-list"></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div>© <span id="year">2026</span> <span data-bind="profile.name">…</span> · 《数智编程技术基础及应用》个人作品集</div>
+    <div><a href="review.html#attribution">引用与 AI 协助声明</a> ｜ 本站不含任何密钥、密码与隐私数据</div>
+  </div>
+</footer>
+
+<script src="assets/js/data.js?v=10"></script>
+<script src="assets/js/main.js?v=4"></script>
+<script src="assets/js/admin.js?v=4"></script>
+<script>
+// 按项目分组渲染：每组首个条目前插入项目标题块（数据已按项目连续排列）
+PBUI.renderList('iterations', '#iteration-list', function (it) {
+  var list = PB.get('iterations') || [];
+  var isGroupStart = true;
+  for (var i = 0; i < list.length; i++) {
+    if (list[i] === it) break;
+    if ((list[i].project || '其他') === (it.project || '其他')) { isGroupStart = false; break; }
+  }
+  var head = isGroupStart && it.project
+    ? '<div class="iter-group-head"><h3>' + PBUI.esc(it.project) + '</h3>' +
+      '<a href="projects.html">查看项目 →</a></div>'
+    : '';
+  var projChip = it.project && !isGroupStart
+    ? '<span class="badge" style="margin-left:8px">' + PBUI.esc(it.project) + '</span>'
+    : '';
+  return head +
+    '<div class="tl-card">' +
+    '<div class="meta">' + PBUI.esc(it.date) + (it.version ? ' · ' + PBUI.esc(it.version) : '') + projChip + '</div>' +
+    '<p><b>改了什么：</b>' + PBUI.esc(it.what) + '</p>' +
+    '<p style="margin-top:6px"><b>为什么改：</b>' + PBUI.esc(it.why) + '</p>' +
+    '<p style="margin-top:6px"><b>效果如何：</b>' + PBUI.esc(it.result) + '</p>' +
+    '<p style="margin-top:6px"><b>下一步：</b>' + PBUI.esc(it.next) + '</p>' +
+    PBUI.mediaHTML(it.images) +
+    '</div>';
+}, '还没有迭代记录，进入编辑模式后点击"新增一条"。');
+</script>
+<script src="assets/js/motion.js?v=7"></script>
+</body>
+</html>
